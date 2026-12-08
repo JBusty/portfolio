@@ -1,37 +1,17 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import PrototypeStage, { type StageMode, type StageNote } from '../PrototypeStage';
+import PrototypeStage, { type StageNote } from '../PrototypeStage';
 import p from '../product.module.css';
 import s from './status.module.css';
 
-type Mode = 'shipped' | 'toast';
-
-const MODES: StageMode<Mode>[] = [
-  { key: 'shipped', label: 'What shipped' },
-  { key: 'toast', label: 'Just a toast', hint: 'A toast says something is wrong, then it’s gone after five seconds. Try to find which integration it meant.' },
-];
-
-const NOTES: StageNote[] = [
-  {
-    n: 1,
-    title: 'Active, but failing',
-    body: 'A sub-status for integrations that are on but not working, with a tooltip that says what it means for ingest.',
-    tryIt: 'open the integration with 2 issues.',
-  },
-  {
-    n: 2,
-    title: 'The actual failing checks',
-    body: 'Failures sort to the top with how long they’ve been failing, and a banner points here.',
-    tryIt: 'open the Status Checks tab.',
-  },
-  {
-    n: 3,
-    title: 'Always a next step',
-    body: 'Each failure says what to do in plain language, then lets you check it again.',
-    tryIt: 'fix both failed checks.',
-  },
-];
+// One note, one action: the pin sits on what to click next and moves with the visitor.
+const NOTE: StageNote = {
+  n: 1,
+  title: 'Active, but failing',
+  body: 'An integration that’s on but not working gets its own badge. Open it and it says what failed and what to do.',
+  tryIt: 'click Fortinet FortiGate, then Check again.',
+};
 
 interface Check {
   id: string;
@@ -66,12 +46,6 @@ const INTEGRATIONS: Integration[] = [
         since: '2 days',
         help: 'Nothing has arrived for 2 days, which usually means the log forwarder stopped. Restart forwarding on your FortiAnalyzer, then check again.',
       },
-      {
-        id: 'cert',
-        name: 'Collector certificate is valid',
-        since: '2 days',
-        help: 'The collector’s TLS certificate expired on Dec 5. Upload the renewed certificate in step 2 of the integration settings, then check again.',
-      },
     ],
   },
   { id: 'xh', name: 'ExtraHop Reveal 360', delivery: 'Email', volume: '65 MB' },
@@ -79,20 +53,14 @@ const INTEGRATIONS: Integration[] = [
   { id: 'sw', name: 'SonicWall Capture Client', delivery: 'Syslog', volume: '310 MB' },
 ];
 
-const TOAST_MS = 5000;
-
 export default function StatusChecksPrototype() {
-  const [mode, setMode] = useState<Mode>('shipped');
   const [open, setOpen] = useState<string | null>(null);
   const [tab, setTab] = useState<'changelog' | 'checks'>('changelog');
   const [fixed, setFixed] = useState<string[]>([]);
   const [running, setRunning] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [toast, setToast] = useState(false);
-  const [done, setDone] = useState({ opened: false, tab: false });
   const timers = useRef<number[]>([]);
 
-  const shipped = mode === 'shipped';
   const failing = (i: Integration) => (i.failing ?? []).filter((c) => !fixed.includes(c.id));
   const current = INTEGRATIONS.find((i) => i.id === open) ?? null;
 
@@ -102,41 +70,28 @@ export default function StatusChecksPrototype() {
     timers.current.push(window.setTimeout(fn, ms));
   }
 
-  function changeMode(next: Mode) {
-    setMode(next);
-    setOpen(null);
-    setTab('changelog');
-    if (next === 'toast') {
-      setToast(true);
-      later(() => setToast(false), TOAST_MS);
-    } else {
-      setToast(false);
-    }
-  }
-
   function reset() {
     timers.current.forEach((t) => clearTimeout(t));
     timers.current = [];
-    setMode('shipped');
     setOpen(null);
     setTab('changelog');
     setFixed([]);
     setRunning(null);
     setExpanded(null);
-    setToast(false);
-    setDone({ opened: false, tab: false });
   }
 
+  // A failing integration opens straight onto its failing check:
+  // no tab to find, no row to expand.
   function openIntegration(id: string) {
+    const target = INTEGRATIONS.find((i) => i.id === id);
+    const first = target && failing(target)[0];
     setOpen(id);
-    setTab('changelog');
-    setExpanded(null);
-    if (shipped && id === 'fg') setDone((d) => ({ ...d, opened: true }));
+    setTab(first ? 'checks' : 'changelog');
+    setExpanded(first ? first.id : null);
   }
 
   function showChecks() {
     setTab('checks');
-    if (shipped && open === 'fg') setDone((d) => ({ ...d, tab: true }));
     const first = current && failing(current)[0];
     if (first) setExpanded(first.id);
   }
@@ -150,22 +105,16 @@ export default function StatusChecksPrototype() {
     }, 900);
   }
 
-  const allFixed = fixed.length === 2;
-
   return (
     <PrototypeStage
-      lead={<><b>About a minute.</b> Start with note 1.</>}
-      modes={MODES}
-      mode={mode}
-      onMode={changeMode}
+      lead={<><b>About 15 seconds.</b> Follow the pin.</>}
       onReset={reset}
-      notes={NOTES.map((note, i) => ({ ...note, done: [done.opened, done.tab, allFixed][i] }))}
+      notes={[{ ...NOTE, done: fixed.length > 0 }]}
     >
       <div className={p.app}>
         {current ? (
           <Detail
             integration={current}
-            shipped={shipped}
             failing={failing(current)}
             tab={tab}
             onTab={(t) => (t === 'checks' ? showChecks() : setTab(t))}
@@ -176,15 +125,7 @@ export default function StatusChecksPrototype() {
             onRecheck={recheck}
           />
         ) : (
-          <List shipped={shipped} failing={failing} onOpen={openIntegration} />
-        )}
-
-        {toast && (
-          <div className={s.toast} role="status">
-            <span className={s.toastIcon} aria-hidden="true">⚠</span>
-            <span>An integration has failing status checks.</span>
-            <span className={s.toastTimer} style={{ animationDuration: `${TOAST_MS}ms` }} />
-          </div>
+          <List failing={failing} onOpen={openIntegration} />
         )}
       </div>
     </PrototypeStage>
@@ -192,11 +133,9 @@ export default function StatusChecksPrototype() {
 }
 
 function List({
-  shipped,
   failing,
   onOpen,
 }: {
-  shipped: boolean;
   failing: (i: Integration) => Check[];
   onOpen: (id: string) => void;
 }) {
@@ -218,9 +157,13 @@ function List({
             {INTEGRATIONS.map((i) => {
               const issues = failing(i).length;
               return (
-                <tr key={i.id}>
-                  <td>
-                    <button type="button" className={p.link} onClick={() => onOpen(i.id)}>
+                // The whole row opens the integration, so clicking the issue badge works too.
+                // The name stays a real button for keyboard and screen reader users.
+                <tr key={i.id} className={s.row} onClick={() => onOpen(i.id)}>
+                  <td className={s.nameCell}>
+                    {/* The pin sits centred on this row, right beside the name: the pin is where visitors act. */}
+                    {issues > 0 && <span className={s.pinAnchor} data-note="1" aria-hidden="true" />}
+                    <button type="button" className={p.link} onClick={(e) => { e.stopPropagation(); onOpen(i.id); }}>
                       {i.name}
                     </button>
                   </td>
@@ -228,8 +171,8 @@ function List({
                   <td>{i.volume}</td>
                   <td className={s.right}>
                     <span className={s.statusCell}>
-                      {shipped && issues > 0 && (
-                        <span className={s.issueWrap} data-note="1">
+                      {issues > 0 && (
+                        <span className={s.issueWrap}>
                           <span className={`${p.badge} ${p.badgeAmber}`} tabIndex={0} aria-describedby={`tip-${i.id}`}>
                             ⚠ {issues} {issues === 1 ? 'issue' : 'issues'}
                           </span>
@@ -253,7 +196,6 @@ function List({
 
 function Detail({
   integration,
-  shipped,
   failing,
   tab,
   onTab,
@@ -264,7 +206,6 @@ function Detail({
   onRecheck,
 }: {
   integration: Integration;
-  shipped: boolean;
   failing: Check[];
   tab: 'changelog' | 'checks';
   onTab: (t: 'changelog' | 'checks') => void;
@@ -283,7 +224,7 @@ function Detail({
     <>
       <button type="button" className={`${p.link} ${s.back}`} onClick={onBack}>← Integrations</button>
 
-      {shipped && failing.length > 0 && (
+      {failing.length > 0 && (
         <div className={s.banner} role="alert">
           <span><span aria-hidden="true">⚠</span> This integration has failing status checks.</span>
           <button type="button" className={s.bannerLink} onClick={() => onTab('checks')}>See what’s failing</button>
@@ -302,23 +243,20 @@ function Detail({
         <button type="button" role="tab" aria-selected={tab === 'changelog'} className={`${s.tab} ${tab === 'changelog' ? s.tabOn : ''}`} onClick={() => onTab('changelog')}>
           Changelog
         </button>
-        {shipped && (
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'checks'}
-            className={`${s.tab} ${tab === 'checks' ? s.tabOn : ''}`}
-            onClick={() => onTab('checks')}
-            data-note="2"
-          >
-            Status Checks
-            {failing.length > 0 && <span className={`${p.badge} ${p.badgeRed}`}>{failing.length} failed</span>}
-          </button>
-        )}
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'checks'}
+          className={`${s.tab} ${tab === 'checks' ? s.tabOn : ''}`}
+          onClick={() => onTab('checks')}
+        >
+          Status Checks
+          {failing.length > 0 && <span className={`${p.badge} ${p.badgeRed}`}>{failing.length} failed</span>}
+        </button>
       </div>
 
       <div className={`${p.card} ${s.panel}`}>
-        {tab === 'changelog' || !shipped ? (
+        {tab === 'changelog' ? (
           <ul className={s.changelog}>
             <li><b>Dec 2</b> Forwarding host updated by a.chen</li>
             <li><b>Nov 18</b> Alert severity mapping changed</li>
@@ -339,11 +277,15 @@ function Detail({
                         {c.name}
                       </button>
                       {expanded === c.id && (
-                        <div className={s.help} data-note="3">
+                        <div className={s.help}>
                           <p>{c.help}</p>
-                          <button type="button" className={p.btnPrimary} disabled={running === c.id} onClick={() => onRecheck(c.id)}>
-                            {running === c.id ? 'Checking…' : 'Check again'}
-                          </button>
+                          <span className={s.recheck}>
+                            <button type="button" className={p.btnPrimary} disabled={running === c.id} onClick={() => onRecheck(c.id)}>
+                              {running === c.id ? 'Checking…' : 'Check again'}
+                            </button>
+                            {/* Then the pin moves here, just past the button: it's what the visitor presses next. */}
+                            <span className={s.sidePinAnchor} data-note="1" aria-hidden="true" />
+                          </span>
                         </div>
                       )}
                     </td>

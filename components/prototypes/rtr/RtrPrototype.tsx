@@ -1,38 +1,19 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import PrototypeStage, { type StageMode, type StageNote } from '../PrototypeStage';
+import PrototypeStage, { type StageNote } from '../PrototypeStage';
 import s from './rtr.module.css';
 
-type Mode = 'shipped' | 'auto';
 type Level = 'mid' | 'senior' | 'lead' | 'staff';
 type Reason = 'kind' | 'seniority' | 'pay' | 'old' | 'location' | 'company';
 
-const MODES: StageMode<Mode>[] = [
-  { key: 'shipped', label: 'What shipped' },
-  { key: 'auto', label: 'Auto-apply', hint: 'Here the tool tunes itself from your answers. Dismiss three Lead roles as Wrong seniority and watch what else disappears.' },
-];
-
-const NOTES: StageNote[] = [
-  {
-    n: 1,
-    title: 'Gone first, asked second',
-    body: 'The posting leaves the list the moment you press it. The reason comes after, and Skip is always there.',
-    tryIt: 'dismiss a Lead role as Wrong seniority.',
-  },
-  {
-    n: 2,
-    title: 'Quiet until three agree',
-    body: 'Only when three answers agree does it suggest a change, naming the exact setting and the postings behind it.',
-    tryIt: 'dismiss two more Lead roles the same way.',
-  },
-  {
-    n: 3,
-    title: 'Propose it. Never apply it.',
-    body: 'The change waits for you to press it, because a wrong filter hides roles you never find out about.',
-    tryIt: 'switch to Auto-apply and do the same.',
-  },
-];
+// One note, one action: two Lead roles are already dismissed, so the third brings the suggestion.
+const NOTE: StageNote = {
+  n: 1,
+  title: 'Propose it. Never apply it.',
+  body: 'Once three dismissals agree, it suggests a filter change, shows the postings behind it, and waits for you. Two Lead roles are already dismissed.',
+  tryIt: 'dismiss Lead Designer, Design Systems as Wrong seniority.',
+};
 
 interface Posting {
   id: string;
@@ -66,21 +47,26 @@ const REASONS: { key: Reason; label: string; hint: string }[] = [
   { key: 'company', label: 'Not this company', hint: 'Nothing to do with the role itself' },
 ];
 
+// The visitor starts two answers in, so one more dismissal shows the whole idea.
+const START: { id: string; reason?: Reason }[] = [
+  { id: 'b', reason: 'seniority' },
+  { id: 'd', reason: 'seniority' },
+];
+// The posting the pin points at.
+const TARGET = 'f';
+
 const LEVELS: Level[] = ['mid', 'senior', 'lead', 'staff'];
 const AGREE = 3;
 
 export default function RtrPrototype() {
-  const [mode, setMode] = useState<Mode>('shipped');
-  const [dismissed, setDismissed] = useState<{ id: string; reason?: Reason }[]>([]);
+  const [dismissed, setDismissed] = useState<{ id: string; reason?: Reason }[]>(START);
   const [asking, setAsking] = useState<Posting | null>(null);
   const [hidden, setHidden] = useState<Level[]>([]);
   const [declined, setDeclined] = useState(false);
   const [panel, setPanel] = useState(false);
-  const [autoNote, setAutoNote] = useState<string | null>(null);
-  const [done, setDone] = useState({ first: false, proposal: false, auto: false });
+  const [done, setDone] = useState(false);
   const askRef = useRef<HTMLDivElement>(null);
 
-  const shipped = mode === 'shipped';
   const gone = new Set(dismissed.map((d) => d.id));
   const visible = POSTINGS.filter((x) => !gone.has(x.id) && !hidden.includes(x.level));
 
@@ -88,7 +74,7 @@ export default function RtrPrototype() {
   const evidence = (level: Level) =>
     dismissed.filter((d) => d.reason === 'seniority' && POSTINGS.find((x) => x.id === d.id)!.level === level);
   const proposalLevel = LEVELS.find((l) => !hidden.includes(l) && evidence(l).length >= AGREE) ?? null;
-  const proposal = shipped && !declined ? proposalLevel : null;
+  const proposal = !declined ? proposalLevel : null;
 
   // The dialog takes focus when it opens, which also scrolls it into view.
   useEffect(() => {
@@ -106,24 +92,12 @@ export default function RtrPrototype() {
   });
 
   function reset() {
-    setMode('shipped');
-    setDismissed([]);
+    setDismissed(START);
     setAsking(null);
     setHidden([]);
     setDeclined(false);
     setPanel(false);
-    setAutoNote(null);
-    setDone({ first: false, proposal: false, auto: false });
-  }
-
-  function changeMode(next: Mode) {
-    setMode(next);
-    setDismissed([]);
-    setAsking(null);
-    setHidden([]);
-    setDeclined(false);
-    setPanel(false);
-    setAutoNote(null);
+    setDone(false);
   }
 
   function dismiss(x: Posting) {
@@ -139,22 +113,10 @@ export default function RtrPrototype() {
     if (!reason) return;
 
     const agreeing = next.filter((d) => d.reason === 'seniority' && POSTINGS.find((x) => x.id === d.id)!.level === asking.level);
-    if (shipped) {
-      setDone((st) => ({
-        ...st,
-        first: st.first || (reason === 'seniority' && asking.level === 'lead'),
-        proposal: st.proposal || agreeing.length >= AGREE,
-      }));
-    } else if (reason === 'seniority' && agreeing.length >= AGREE && !hidden.includes(asking.level)) {
-      // Auto-apply: the filter changes itself, and takes postings nobody dismissed with it.
-      const taken = POSTINGS.filter((x) => x.level === asking.level && !next.some((d) => d.id === x.id));
-      setHidden((h) => [...h, asking.level]);
-      setAutoNote(
-        taken.length
-          ? `Filters updated. ${taken.map((t) => `${t.title} at ${t.company}`).join(' and ')} ${taken.length === 1 ? 'is' : 'are'} gone too.`
-          : 'Filters updated.',
-      );
-      setDone((st) => ({ ...st, auto: true }));
+    // The suggestion opens the filters itself, so nobody has to go looking for it.
+    if (agreeing.length >= AGREE && !declined) {
+      setPanel(true);
+      setDone(true);
     }
   }
 
@@ -165,12 +127,9 @@ export default function RtrPrototype() {
 
   return (
     <PrototypeStage
-      lead={<><b>About a minute.</b> Start with note 1.</>}
-      modes={MODES}
-      mode={mode}
-      onMode={changeMode}
+      lead={<><b>About 15 seconds.</b> Follow the pin.</>}
       onReset={reset}
-      notes={NOTES.map((note, i) => ({ ...note, done: [done.first, done.proposal, done.auto][i] }))}
+      notes={[{ ...NOTE, done }]}
     >
       <div className={s.app}>
         <div className={s.top}>
@@ -179,7 +138,7 @@ export default function RtrPrototype() {
         <div className={s.bar}>
           <span className={s.open}>OPEN <b>{visible.length}</b></span>
           <span className={s.count}>{dismissed.length} dismissed</span>
-          <button type="button" className={`${s.pill} ${panel ? s.pillOn : ''}`} aria-expanded={panel} onClick={() => setPanel((o) => !o)} data-note="2">
+          <button type="button" className={`${s.pill} ${panel ? s.pillOn : ''}`} aria-expanded={panel} onClick={() => setPanel((o) => !o)}>
             ⚙ Filters
             {proposal && <span className={s.dot}>1 suggestion</span>}
           </button>
@@ -187,9 +146,8 @@ export default function RtrPrototype() {
 
         <div className={`${s.body} ${panel ? s.withPanel : ''}`}>
           <div>
-            {autoNote && <p className={s.autoNote} role="status">{autoNote}</p>}
             <ul className={s.list}>
-              {visible.map((x, i) => (
+              {visible.map((x) => (
                 <li key={x.id} className={s.row}>
                   <div className={s.rowMain}>
                     <div className={s.meta}>
@@ -205,15 +163,18 @@ export default function RtrPrototype() {
                       {x.pay && <span className={s.chip}>{x.pay}</span>}
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    className={s.dismiss}
-                    onClick={() => dismiss(x)}
-                    aria-label={`Not relevant: ${x.title} at ${x.company}`}
-                    data-note={i === 0 ? '1' : undefined}
-                  >
-                    ⊘ Not relevant
-                  </button>
+                  <span className={s.dismissWrap}>
+                    <button
+                      type="button"
+                      className={s.dismiss}
+                      onClick={() => dismiss(x)}
+                      aria-label={`Not relevant: ${x.title} at ${x.company}`}
+                    >
+                      ⊘ Not relevant
+                    </button>
+                    {/* The pin sits just left of the one posting to dismiss. */}
+                    {x.id === TARGET && !asking && <span className={s.pinLeft} data-note="1" aria-hidden="true" />}
+                  </span>
                 </li>
               ))}
               {visible.length === 0 && <li className={s.empty}>Nothing left. Reset to start over.</li>}
@@ -237,7 +198,7 @@ export default function RtrPrototype() {
                 ))}
               </div>
               {proposal ? (
-                <div className={s.proposal} data-note="3">
+                <div className={s.proposal}>
                   <b>Hide {proposal} roles?</b>
                   <p>{evidence(proposal).length} postings you dismissed said “Wrong seniority”:</p>
                   <ul>
@@ -253,7 +214,7 @@ export default function RtrPrototype() {
                 </div>
               ) : (
                 <p className={s.quiet}>
-                  {shipped ? 'No suggestions. They appear after three dismissals agree.' : 'Filters change on their own here.'}
+                  No suggestions. They appear after three dismissals agree.
                 </p>
               )}
             </aside>

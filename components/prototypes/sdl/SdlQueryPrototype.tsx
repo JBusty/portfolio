@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import PrototypeStage, { type StageMode, type StageNote } from '../PrototypeStage';
+import PrototypeStage, { type StageNote } from '../PrototypeStage';
 import { DAILY_QUOTA_TB, DEFAULT_SQL, RANGES, TABLES, USED_AT_START_TB, type RangeKey } from './data';
 import {
   estimateTb,
@@ -18,42 +18,22 @@ import {
 import p from '../product.module.css';
 import s from './sdl.module.css';
 
-type Mode = 'shipped' | 'before';
 type Level = 'ok' | 'heavy' | 'over' | 'exhausted';
 
 type Run =
   | { status: 'idle' }
   | { status: 'running'; scanned: number; target: number; startUsed: number }
   | { status: 'done'; tb: number; seconds: number; found: number; query: ParsedQuery }
-  | { status: 'stopped'; tb: number }
   | { status: 'error'; message: string }
   | { status: 'blocked' };
 
-const MODES: StageMode<Mode>[] = [
-  { key: 'shipped', label: 'What shipped' },
-  { key: 'before', label: 'Without the estimate', hint: 'The same tool with no estimate: you find out what a search cost after it has spent it.' },
-];
-
-const NOTES: StageNote[] = [
-  {
-    n: 1,
-    title: 'Cost before you run it',
-    body: 'Shown before the search runs, where the old screen reported cost after it was spent.',
-    tryIt: 'set the range to Last 7 days.',
-  },
-  {
-    n: 2,
-    title: 'No modal to click through',
-    body: 'Execute stays off until the search fits, so nobody burns the team’s quota by accident.',
-    tryIt: 'keep 7 days and pick two columns in zscaler_web.',
-  },
-  {
-    n: 3,
-    title: 'The quota is always in view',
-    body: 'Every estimate is measured against it, so the number is never a surprise.',
-    tryIt: 'switch to Without the estimate and run a 7-day search.',
-  },
-];
+// One note, one action: widen the range and watch the estimate stop the search before it spends anything.
+const NOTE: StageNote = {
+  n: 1,
+  title: 'Cost before you run it',
+  body: 'The estimate updates as you edit, and Execute stays off until the search fits today’s quota. The old screen told you the cost after it was spent.',
+  tryIt: 'change the range to Last 7 days.',
+};
 
 const RUN_MS = 1400;
 const EMPTY = 0.0005;
@@ -70,13 +50,12 @@ function pct(part: number, whole: number) {
 }
 
 export default function SdlQueryPrototype() {
-  const [mode, setMode] = useState<Mode>('shipped');
   const [sql, setSql] = useState(DEFAULT_SQL);
   const [range, setRange] = useState<RangeKey>('24h');
   const [used, setUsed] = useState(USED_AT_START_TB);
   const [run, setRun] = useState<Run>({ status: 'idle' });
   const [openTable, setOpenTable] = useState<string | null>(null);
-  const [steps, setSteps] = useState({ warned: false, narrowed: false, stopped: false });
+  const [warned, setWarned] = useState(false);
 
   const frame = useRef<number | null>(null);
   const preRef = useRef<HTMLPreElement>(null);
@@ -86,7 +65,6 @@ export default function SdlQueryPrototype() {
     if (frame.current) cancelAnimationFrame(frame.current);
   }, []);
 
-  const preview = mode === 'shipped';
   const running = run.status === 'running';
   const parsed = useMemo(() => parse(sql), [sql]);
   const tokens = useMemo(() => tokenize(sql), [sql]);
@@ -98,16 +76,11 @@ export default function SdlQueryPrototype() {
   const est = parsed.ok ? estimateTb(parsed.query, range) : null;
   const level = est === null ? null : levelFor(est, remaining);
 
-  function track(nextSql: string, nextRange: RangeKey, nextMode: Mode = mode) {
-    if (nextMode !== 'shipped') return;
+  // Done once the visitor has seen the estimate stop a too-big search.
+  function track(nextSql: string, nextRange: RangeKey) {
     const next = parse(nextSql);
     if (!next.ok) return;
-    const l = levelFor(estimateTb(next.query, nextRange), liveRemaining);
-    setSteps((st) => ({
-      ...st,
-      warned: st.warned || (l === 'over' && rangeDays(nextRange) >= 7),
-      narrowed: st.narrowed || (next.query.select.length >= 2 && rangeDays(nextRange) >= 7 && (l === 'ok' || l === 'heavy')),
-    }));
+    if (levelFor(estimateTb(next.query, nextRange), liveRemaining) === 'over' && rangeDays(nextRange) >= 7) setWarned(true);
   }
 
   function changeSql(next: string) {
@@ -120,21 +93,15 @@ export default function SdlQueryPrototype() {
     track(sql, next);
   }
 
-  function changeMode(next: Mode) {
-    setMode(next);
-    track(sql, range, next);
-  }
-
   function reset() {
     if (frame.current) cancelAnimationFrame(frame.current);
     frame.current = null;
-    setMode('shipped');
     setSql(DEFAULT_SQL);
     setRange('24h');
     setUsed(USED_AT_START_TB);
     setRun({ status: 'idle' });
     setOpenTable(null);
-    setSteps({ warned: false, narrowed: false, stopped: false });
+    setWarned(false);
   }
 
   function execute() {
@@ -149,22 +116,15 @@ export default function SdlQueryPrototype() {
     }
     const query = parsed.query;
     const target = estimateTb(query, range);
-    if (preview && target > liveRemaining) return;
+    // Execute is off when the search won't fit; this guards the keyboard shortcut too.
+    if (target > liveRemaining) return;
 
     const startUsed = used;
-    const cap = liveRemaining;
     const start = performance.now();
 
     const tick = (now: number) => {
       const progress = Math.min(1, (now - start) / RUN_MS);
       const scanned = target * progress;
-      if (scanned >= cap) {
-        frame.current = null;
-        setUsed(DAILY_QUOTA_TB);
-        setRun({ status: 'stopped', tb: cap });
-        setSteps((st) => ({ ...st, stopped: true }));
-        return;
-      }
       setUsed(startUsed + scanned);
       if (progress >= 1) {
         frame.current = null;
@@ -200,20 +160,17 @@ export default function SdlQueryPrototype() {
       ? [...RANGES].reverse().find((r) => estimateTb(parsed.query, r.key) <= remaining)
       : undefined;
 
-  const blockedByEstimate = preview && (level === 'over' || level === 'exhausted');
+  const blockedByEstimate = (level === 'over' || level === 'exhausted');
   const panelTable = TABLES.find((t) => t.name === openTable) ?? null;
   const selectedHere =
     parsed.ok && panelTable && parsed.query.table.name === panelTable.name ? parsed.query.select : [];
-  const showPending = preview && !running && est !== null && (level === 'ok' || level === 'heavy');
+  const showPending = !running && est !== null && (level === 'ok' || level === 'heavy');
 
   return (
     <PrototypeStage
-      lead={<><b>About a minute.</b> Start with note 1.</>}
-      modes={MODES}
-      mode={mode}
-      onMode={changeMode}
+      lead={<><b>About 15 seconds.</b> Follow the pin.</>}
       onReset={reset}
-      notes={NOTES.map((note, i) => ({ ...note, done: [steps.warned, steps.narrowed, steps.stopped][i] }))}
+      notes={[{ ...NOTE, done: warned }]}
     >
       <div className={p.app}>
         <header className={s.head}>
@@ -246,7 +203,9 @@ export default function SdlQueryPrototype() {
 
           <div className={s.main}>
             <div className={s.controls}>
-              <label className={s.rangeLabel}>
+              <label className={p.pinHost}>
+                {/* The pin sits just left of the range: it's the one thing to change. */}
+                <span className={p.pinLeft} data-note="1" aria-hidden="true" />
                 <span className={p.srOnly}>Time range</span>
                 <select
                   className={s.select}
@@ -294,7 +253,6 @@ export default function SdlQueryPrototype() {
                 <button
                   type="button"
                   className={s.exec}
-                  data-note="2"
                   onClick={execute}
                   disabled={running || blockedByEstimate}
                 >
@@ -304,8 +262,7 @@ export default function SdlQueryPrototype() {
               </div>
 
               <div className={s.estimateWrap} aria-live="polite">
-                {preview ? (
-                  <Estimate
+                <Estimate
                     parsedMessage={parsed.ok ? null : parsed.message}
                     est={est}
                     level={level}
@@ -313,15 +270,10 @@ export default function SdlQueryPrototype() {
                     breakdown={parsed.ok ? `${parsed.query.table.name}: ${formatSize(parsed.query.table.tbPerDay)}/day × ${RANGES.find((r) => r.key === range)!.label.replace('Last ', '').replace(/^hour$/, '1 hour')} × ${parsed.query.readColumns} of ${parsed.query.table.totalColumns} columns` : null}
                     fix={fittingRange ? { label: `Use ${fittingRange.label.toLowerCase()}`, onClick: () => changeRange(fittingRange.key) } : null}
                   />
-                ) : run.status === 'done' ? (
-                  <span className={s.afterFact}>
-                    Found {run.found.toLocaleString('en-US')} rows ({formatSize(run.tb)}) over {run.seconds} seconds.
-                  </span>
-                ) : null}
               </div>
             </div>
 
-            <Results run={run} preview={preview} />
+            <Results run={run} />
           </div>
 
           {panelTable && (
@@ -392,17 +344,17 @@ function Estimate({
   breakdown: string | null;
   fix: { label: string; onClick: () => void } | null;
 }) {
-  if (parsedMessage) return <span className={s.estMuted} data-note="1">{parsedMessage}</span>;
+  if (parsedMessage) return <span className={s.estMuted}>{parsedMessage}</span>;
   if (est === null || level === null) return null;
 
   if (level === 'exhausted') {
-    return <span className={`${s.est} ${s.estOver}`} data-note="1">Today’s quota is used up. Searches resume at 00:00 UTC.</span>;
+    return <span className={`${s.est} ${s.estOver}`}>Today’s quota is used up. Searches resume at 00:00 UTC.</span>;
   }
 
   return (
     <div className={s.estBlock}>
       {level === 'over' ? (
-        <span className={`${s.est} ${s.estOver}`} data-note="1">
+        <span className={`${s.est} ${s.estOver}`}>
           <b>Needs ~{formatSize(est)}.</b> Only {formatSize(remaining)} left today.
           {fix ? (
             <button type="button" className={s.fix} onClick={fix.onClick}>{fix.label}</button>
@@ -411,7 +363,7 @@ function Estimate({
           )}
         </span>
       ) : (
-        <span className={`${s.est} ${level === 'heavy' ? s.estHeavy : ''}`} data-note="1">
+        <span className={`${s.est} ${level === 'heavy' ? s.estHeavy : ''}`}>
           Will scan <b>~{formatSize(est)}</b> · {pct(est, remaining)} of what’s left today
         </span>
       )}
@@ -420,7 +372,7 @@ function Estimate({
   );
 }
 
-function Results({ run, preview }: { run: Run; preview: boolean }) {
+function Results({ run }: { run: Run }) {
   if (run.status === 'idle') {
     return <div className={s.empty}>Results show up here. Press Execute or ⌘/Ctrl + Enter.</div>;
   }
@@ -432,19 +384,8 @@ function Results({ run, preview }: { run: Run; preview: boolean }) {
           <div className={s.barFill} style={{ width: `${(run.scanned / run.target) * 100}%` }} />
         </div>
         <span>
-          {preview
-            ? `Scanning ${formatSize(run.scanned)} of ${formatSize(run.target)}…`
-            : `Scanning… ${formatSize(run.scanned)} so far`}
+          Scanning {formatSize(run.scanned)} of {formatSize(run.target)}…
         </span>
-      </div>
-    );
-  }
-
-  if (run.status === 'stopped') {
-    return (
-      <div className={s.alert} role="alert">
-        <b>Search stopped.</b> Today’s search quota ran out after {formatSize(run.tb)}, before any results came back.
-        Every search is now blocked until 00:00 UTC, including the ones the rest of your team needed.
       </div>
     );
   }
@@ -515,7 +456,7 @@ function QuotaRing({ remaining, pending, level }: { remaining: number; pending: 
 
   return (
     <div className={s.quota}>
-      <svg width="64" height="64" viewBox="0 0 64 64" className={s.ring} aria-hidden="true" data-note="3">
+      <svg width="64" height="64" viewBox="0 0 64 64" className={s.ring} aria-hidden="true">
         <circle cx="32" cy="32" r={r} className={s.ringTrack} />
         <circle
           cx="32"

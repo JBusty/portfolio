@@ -20,37 +20,6 @@
   color: var(--ink);
 }
 
-.seg {
-  display: inline-flex;
-  padding: 3px;
-  border: 1px solid var(--rule-strong);
-  border-radius: 999px;
-  background: var(--paper);
-}
-
-.segBtn {
-  border: 0;
-  background: transparent;
-  color: var(--sub);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  padding: 7px 16px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background 200ms, color 200ms;
-}
-
-.segBtn:hover {
-  color: var(--ink);
-}
-
-.segOn,
-.segOn:hover {
-  background: var(--ink);
-  color: var(--bone);
-}
-
 .reset {
   border: 1px solid var(--rule-strong);
   background: transparent;
@@ -67,16 +36,9 @@
   border-color: var(--ink);
 }
 
-.segBtn:focus-visible,
 .reset:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-}
-
-.hint {
-  margin: -4px 0 0;
-  font-size: 15px;
-  color: var(--sub);
 }
 
 .frame {
@@ -177,20 +139,6 @@
 
 .notes {
   transition: opacity 250ms;
-}
-
-/* On the "before" mode the reasons fade, but the try lines stay readable:
-   the last one is done in that mode. */
-.notesOff .num,
-.notesOff .noteTitle,
-.notesOff .noteBody {
-  opacity: 0.45;
-}
-
-.notesCaption {
-  margin: 0 0 14px;
-  font-size: 13px;
-  color: var(--sub);
 }
 
 .noteList {

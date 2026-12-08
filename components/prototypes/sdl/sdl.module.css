@@ -395,11 +395,6 @@
   color: #fff;
 }
 
-.afterFact {
-  color: var(--p-sub);
-  padding: 6px 0;
-}
-
 /* Results ------------------------------------------------------------- */
 
 .empty {
