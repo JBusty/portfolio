@@ -11,7 +11,6 @@ import {
   rowsFound,
   runSeconds,
   sampleRows,
-  toggleColumn,
   tokenize,
   type ParsedQuery,
 } from './query';
@@ -32,7 +31,7 @@ const NOTE: StageNote = {
   n: 1,
   title: 'Cost before you run it',
   body: 'The estimate updates as you edit, and Execute stays off until the search fits today’s quota. The old screen told you the cost after it was spent.',
-  tryIt: 'change the range to Last 7 days.',
+  tryIt: 'Change the range to Last 7 days.',
 };
 
 const RUN_MS = 1400;
@@ -54,7 +53,6 @@ export default function SdlQueryPrototype() {
   const [range, setRange] = useState<RangeKey>('24h');
   const [used, setUsed] = useState(USED_AT_START_TB);
   const [run, setRun] = useState<Run>({ status: 'idle' });
-  const [openTable, setOpenTable] = useState<string | null>(null);
   const [warned, setWarned] = useState(false);
 
   const frame = useRef<number | null>(null);
@@ -100,7 +98,6 @@ export default function SdlQueryPrototype() {
     setRange('24h');
     setUsed(USED_AT_START_TB);
     setRun({ status: 'idle' });
-    setOpenTable(null);
     setWarned(false);
   }
 
@@ -161,14 +158,10 @@ export default function SdlQueryPrototype() {
       : undefined;
 
   const blockedByEstimate = (level === 'over' || level === 'exhausted');
-  const panelTable = TABLES.find((t) => t.name === openTable) ?? null;
-  const selectedHere =
-    parsed.ok && panelTable && parsed.query.table.name === panelTable.name ? parsed.query.select : [];
   const showPending = !running && est !== null && (level === 'ok' || level === 'heavy');
 
   return (
     <PrototypeStage
-      lead={<><b>About 15 seconds.</b> Follow the pin.</>}
       onReset={reset}
       notes={[{ ...NOTE, done: warned }]}
     >
@@ -181,23 +174,17 @@ export default function SdlQueryPrototype() {
           <QuotaRing remaining={liveRemaining} pending={showPending ? est! : 0} level={level} />
         </header>
 
-        <div className={`${s.card} ${openTable ? s.withPanel : ''}`}>
+        <div className={s.card}>
           <nav className={s.schema} aria-label="Tables">
             <div className={s.schemaHead}>Tables</div>
             {TABLES.map((t) => (
-              <button
-                key={t.name}
-                type="button"
-                className={`${s.tableBtn} ${openTable === t.name ? s.tableOn : ''}`}
-                aria-pressed={openTable === t.name}
-                onClick={() => setOpenTable(openTable === t.name ? null : t.name)}
-              >
+              <div key={t.name} className={s.tableBtn}>
                 <TableIcon />
                 <span className={s.tableText}>
                   <span className={s.tableName}>{t.name}</span>
                   <span className={s.tableSize}>{formatSize(t.tbPerDay)} a day</span>
                 </span>
-              </button>
+              </div>
             ))}
           </nav>
 
@@ -258,7 +245,6 @@ export default function SdlQueryPrototype() {
                 >
                   {running ? 'Running…' : 'Execute'}
                 </button>
-                <button type="button" className={s.save} disabled>Save</button>
               </div>
 
               <div className={s.estimateWrap} aria-live="polite">
@@ -276,53 +262,6 @@ export default function SdlQueryPrototype() {
             <Results run={run} />
           </div>
 
-          {panelTable && (
-            <aside className={s.panel} aria-label={`${panelTable.name} details`}>
-              <div className={s.panelHead}>
-                <TableIcon />
-                <span className={s.panelTitle}>{panelTable.name}</span>
-                <button type="button" className={s.close} aria-label="Close table details" onClick={() => setOpenTable(null)}>
-                  ×
-                </button>
-              </div>
-              <button
-                type="button"
-                className={s.queryBtn}
-                onClick={() => changeSql(`SELECT *\nFROM ${panelTable.name}\nLIMIT 100`)}
-              >
-                ▸ Query this table
-              </button>
-              <dl className={s.about}>
-                <dt>Integration</dt>
-                <dd>{panelTable.integration}</dd>
-                <dt>Ingest</dt>
-                <dd>{formatSize(panelTable.tbPerDay)} a day</dd>
-                <dt>Columns</dt>
-                <dd>{panelTable.totalColumns}</dd>
-              </dl>
-              <div className={s.colHead}>Columns <span>click to add to SELECT</span></div>
-              <div className={s.cols}>
-                {panelTable.columns.map((c) => {
-                  const on = selectedHere.includes(c.name);
-                  return (
-                    <button
-                      key={c.name}
-                      type="button"
-                      className={`${s.col} ${on ? s.colOn : ''}`}
-                      aria-pressed={on}
-                      onClick={() => changeSql(toggleColumn(sql, panelTable.name, c.name))}
-                    >
-                      <span className={s.colType} aria-hidden="true">{c.type === 'time' ? '◷' : c.type === 'number' ? '#' : 'T'}</span>
-                      {c.name}
-                    </button>
-                  );
-                })}
-              </div>
-              <p className={s.colNote}>
-                {panelTable.columns.length} of {panelTable.totalColumns} columns shown in this sample.
-              </p>
-            </aside>
-          )}
         </div>
       </div>
     </PrototypeStage>

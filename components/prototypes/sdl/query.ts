@@ -119,17 +119,6 @@ export function sampleRows(q: ParsedQuery, count: number) {
   return { columns: cols.map((c) => c.name), rows: rows.map((r) => r.cells) };
 }
 
-/** Toggle a column in the SELECT list; falls back to a fresh query on that table. */
-export function toggleColumn(sql: string, table: string, col: string) {
-  const m = /select\s+([\s\S]+?)\s+from\s+([a-z_]\w*)/i.exec(sql);
-  if (!m || m[2].toLowerCase() !== table) return `SELECT ${col}\nFROM ${table}\nLIMIT 100`;
-  const current = m[1].trim() === '*' ? [] : m[1].split(',').map((x) => x.trim()).filter(Boolean);
-  const next = current.some((c) => c.toLowerCase() === col)
-    ? current.filter((c) => c.toLowerCase() !== col)
-    : [...current, col];
-  return sql.replace(m[1], next.length ? next.join(', ') : '*');
-}
-
 const KEYWORDS = /^(select|from|where|and|or|not|limit|order|by|group|as|desc|asc|count|in|like|is|null)$/i;
 const TABLE_NAMES = new Set(TABLES.map((t) => t.name));
 

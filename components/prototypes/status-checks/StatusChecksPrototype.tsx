@@ -10,7 +10,7 @@ const NOTE: StageNote = {
   n: 1,
   title: 'Active, but failing',
   body: 'An integration that’s on but not working gets its own badge. Open it and it says what failed and what to do.',
-  tryIt: 'click Fortinet FortiGate, then Check again.',
+  tryIt: 'Click Fortinet FortiGate, then Check again.',
 };
 
 interface Check {
@@ -107,7 +107,6 @@ export default function StatusChecksPrototype() {
 
   return (
     <PrototypeStage
-      lead={<><b>About 15 seconds.</b> Follow the pin.</>}
       onReset={reset}
       notes={[{ ...NOTE, done: fixed.length > 0 }]}
     >
@@ -148,8 +147,8 @@ function List({
           <thead>
             <tr>
               <th>Display name</th>
-              <th>Delivery</th>
-              <th>Data (1 wk)</th>
+              <th className={s.wideOnly}>Delivery</th>
+              <th className={s.wideOnly}>Data (1 wk)</th>
               <th className={s.right}>Status</th>
             </tr>
           </thead>
@@ -167,8 +166,8 @@ function List({
                       {i.name}
                     </button>
                   </td>
-                  <td>{i.delivery}</td>
-                  <td>{i.volume}</td>
+                  <td className={s.wideOnly}>{i.delivery}</td>
+                  <td className={s.wideOnly}>{i.volume}</td>
                   <td className={s.right}>
                     <span className={s.statusCell}>
                       {issues > 0 && (

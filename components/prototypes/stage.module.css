@@ -10,14 +10,44 @@
   flex-wrap: wrap;
 }
 
+/* The one thing to do, above the frame: the first thing read, on phones too. */
 .lead {
-  margin-right: auto;
+  margin: 0 auto 0 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
   font-size: 16px;
+  line-height: 1.45;
   color: var(--ink-2, var(--ink));
+  transition: color 300ms;
 }
 
 .lead b {
   color: var(--ink);
+}
+
+/* Same disc as the pin on the frame, so the two read as one instruction. */
+.leadPin {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #1B2233;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  transition: background 300ms;
+}
+
+.leadDone,
+.leadDone b {
+  color: var(--ok, #2F7D5B);
+}
+
+.leadDone .leadPin {
+  background: var(--ok, #2F7D5B);
 }
 
 .reset {
@@ -201,47 +231,3 @@
   }
 }
 
-/* Plain text, not a box: it says what to do in the prototype, it isn't a button. */
-.tryLine {
-  display: flex;
-  gap: 7px;
-  margin-top: 6px;
-  font-size: 13.5px;
-  line-height: 1.45;
-  color: var(--sub);
-  transition: color 300ms;
-}
-
-.tryLine b {
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.tryLine code {
-  font-family: var(--font-mono), monospace;
-  font-size: 12.5px;
-}
-
-.tryMark {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  margin-top: 2px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--accent);
-}
-
-.tryDone,
-.tryDone b {
-  color: var(--ok, #2F7D5B);
-}
-
-.tryDone .tryMark {
-  background: var(--ok, #2F7D5B);
-  color: #fff;
-  font-size: 10px;
-}

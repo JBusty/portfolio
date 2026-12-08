@@ -12,7 +12,7 @@ const NOTE: StageNote = {
   n: 1,
   title: 'Propose it. Never apply it.',
   body: 'Once three dismissals agree, it suggests a filter change, shows the postings behind it, and waits for you. Two Lead roles are already dismissed.',
-  tryIt: 'dismiss Lead Designer, Design Systems as Wrong seniority.',
+  tryIt: 'Dismiss Lead Designer, Design Systems as Wrong seniority.',
 };
 
 interface Posting {
@@ -26,13 +26,14 @@ interface Posting {
 }
 
 // Sample postings: invented companies and roles.
+// The posting to dismiss sits second, so it is in view on a phone without scrolling.
 const POSTINGS: Posting[] = [
   { id: 'a', ats: 'GH', company: 'Northwind', title: 'Senior Product Designer', level: 'senior', pay: '$180K – $215K', age: '3h' },
-  { id: 'b', ats: 'GH', company: 'Lumen Bank', title: 'Lead Product Designer, Payments', level: 'lead', age: '4h' },
-  { id: 'c', ats: 'LV', company: 'Fathom', title: 'Staff Product Designer', level: 'staff', pay: '$220K – $260K', age: '5h' },
-  { id: 'd', ats: 'GH', company: 'Step', title: 'Lead Visual Designer, Brand', level: 'lead', age: '6h' },
+  { id: 'f', ats: 'AB', company: 'Copperline', title: 'Lead Designer, Design Systems', level: 'lead', age: '4h' },
+  { id: 'b', ats: 'GH', company: 'Lumen Bank', title: 'Lead Product Designer, Payments', level: 'lead', age: '5h' },
+  { id: 'c', ats: 'LV', company: 'Fathom', title: 'Staff Product Designer', level: 'staff', pay: '$220K – $260K', age: '6h' },
+  { id: 'd', ats: 'GH', company: 'Step', title: 'Lead Visual Designer, Brand', level: 'lead', age: '8h' },
   { id: 'e', ats: 'LV', company: 'Avalere', title: 'Senior UX Designer', level: 'senior', pay: '$100K – $130K', age: '9h' },
-  { id: 'f', ats: 'AB', company: 'Copperline', title: 'Lead Designer, Design Systems', level: 'lead', age: '11h' },
   { id: 'g', ats: 'LV', company: 'Vector', title: 'Lead Product Designer, AI Platform', level: 'lead', pay: '$190K – $230K', age: '14h' },
   { id: 'h', ats: 'AB', company: 'OneApp', title: 'Product Designer', level: 'mid', pay: '$130K – $170K', age: '17h' },
   { id: 'i', ats: 'GH', company: 'Tandem', title: 'Senior Product Designer, Growth', level: 'senior', age: '1d' },
@@ -127,7 +128,6 @@ export default function RtrPrototype() {
 
   return (
     <PrototypeStage
-      lead={<><b>About 15 seconds.</b> Follow the pin.</>}
       onReset={reset}
       notes={[{ ...NOTE, done }]}
     >

@@ -263,4 +263,9 @@
   .listCard {
     overflow-x: auto;
   }
+
+  /* On a phone, keep the name and the status badge: the badge is the point. */
+  .wideOnly {
+    display: none;
+  }
 }
