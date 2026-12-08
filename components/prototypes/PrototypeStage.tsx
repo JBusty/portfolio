@@ -30,24 +30,23 @@ function sameBoxes(a: Record<number, Box>, b: Record<number, Box>) {
 }
 
 /**
- * The shell every case-study prototype sits in: a reset, and the product frame with a
- * design note pinned to it. The note says why the design works and gives one thing to
- * try, which ticks itself off once the visitor has done it. The "before" lives in the
+ * The shell every case-study prototype sits in: the one thing to try, a reset, and the
+ * product frame with a design note pinned to it. The instruction sits above the frame
+ * (so it is the first thing read, phones included) and ticks itself off once done; the
+ * note beside the frame says why the design works. The "before" lives in the
  * Problem section above, so there is no version switch here.
  */
 export default function PrototypeStage({
-  lead,
   onReset,
   notes = [],
   children,
 }: {
-  /** How to start, at the left of the toolbar. */
-  lead: ReactNode;
   onReset: () => void;
   notes?: StageNote[];
   children: ReactNode;
 }) {
   const notesOn = notes.length > 0;
+  const task = notes.find((n) => n.tryIt);
   const baseId = useId();
 
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -116,7 +115,15 @@ export default function PrototypeStage({
   return (
     <div className={s.stage}>
       <div className={s.toolbar}>
-        <span className={s.lead}>{lead}</span>
+        {task?.tryIt && (
+          <p className={`${s.lead} ${task.done ? s.leadDone : ''}`}>
+            <span className={s.leadPin} aria-hidden="true">{task.done ? '✓' : task.n}</span>
+            <span>
+              <b>Try it:</b> {task.tryIt}
+              {task.done && <span className={s.srOnly}> (done)</span>}
+            </span>
+          </p>
+        )}
         <button type="button" className={s.reset} onClick={onReset}>
           Reset
         </button>
@@ -174,15 +181,6 @@ export default function PrototypeStage({
                   <span>
                     <b className={s.noteTitle}>{note.title}</b>
                     <span className={s.noteBody}>{note.body}</span>
-                    {note.tryIt && (
-                      <span className={`${s.tryLine} ${note.done ? s.tryDone : ''}`}>
-                        <span className={s.tryMark} aria-hidden="true">{note.done ? '✓' : '→'}</span>
-                        <span>
-                          <b>Try:</b> {note.tryIt}
-                          {note.done && <span className={s.srOnly}> (done)</span>}
-                        </span>
-                      </span>
-                    )}
                   </span>
                 </li>
               ))}

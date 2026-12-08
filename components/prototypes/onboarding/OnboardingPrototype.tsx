@@ -13,7 +13,7 @@ const NOTE: StageNote = {
   n: 1,
   title: 'Nothing saves half-broken',
   body: 'Every integration goes through the same three steps, and Save checks them first. The old forms saved anything and called it Active.',
-  tryIt: 'press Save. The collector isn’t set up yet.',
+  tryIt: 'Press Save. The collector isn’t set up yet.',
 };
 
 interface Source {
@@ -229,7 +229,6 @@ export default function OnboardingPrototype() {
 function Stage({ onReset, done, children }: { onReset: () => void; done: boolean; children: ReactNode }) {
   return (
     <PrototypeStage
-      lead={<><b>About 15 seconds.</b> Follow the pin.</>}
       onReset={onReset}
       notes={[{ ...NOTE, done }]}
     >

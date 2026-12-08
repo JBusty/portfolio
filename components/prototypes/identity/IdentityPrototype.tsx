@@ -12,7 +12,7 @@ const NOTE: StageNote = {
   n: 1,
   title: 'Consistent vs. anomalous',
   body: 'A three-sentence AI summary, then what this identity always does next to what broke pattern. Each anomaly opens its evidence.',
-  tryIt: 'click “Way more failed logins than usual.”',
+  tryIt: 'Click “Way more failed logins than usual.”',
 };
 
 type Row = { label: string; ok: number; failed: number; flag?: boolean };
@@ -104,7 +104,6 @@ export default function IdentityPrototype() {
 
   return (
     <PrototypeStage
-      lead={<><b>About 15 seconds.</b> Follow the pin.</>}
       onReset={reset}
       notes={[{ ...NOTE, done }]}
     >
