@@ -1,0 +1,260 @@
+.listCard {
+  margin-top: 16px;
+  overflow: visible;
+}
+
+.right {
+  text-align: right !important;
+}
+
+.statusCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.issueWrap {
+  position: relative;
+  display: inline-flex;
+  /* Room for pin 1, which sits on the top-left corner, so it doesn't cover the ⚠. */
+  padding-left: 14px;
+}
+
+.issueWrap > span:first-child {
+  cursor: help;
+}
+
+.tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  width: 250px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid var(--p-line);
+  box-shadow: 0 12px 28px -12px rgba(31, 35, 48, 0.35);
+  font-size: 12.5px;
+  font-weight: 400;
+  text-align: left;
+  color: var(--p-ink);
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition: opacity 150ms, transform 150ms;
+  z-index: 5;
+}
+
+.issueWrap:hover .tip,
+.issueWrap:focus-within .tip {
+  opacity: 1;
+  transform: none;
+}
+
+/* Detail */
+
+.back {
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 11px 14px;
+  margin-bottom: 16px;
+  border-radius: 8px;
+  background: var(--p-red-soft);
+  border: 1px solid #f5c2bd;
+  color: var(--p-red);
+}
+
+.bannerLink {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--p-red);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+  padding: 14px 16px;
+}
+
+.summary > div {
+  display: grid;
+  gap: 2px;
+}
+
+.summary > div > span:first-child {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--p-sub);
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-top: 20px;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: #e6e8ec;
+  color: var(--p-sub);
+  font-weight: 600;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--p-ink);
+}
+
+.tabOn {
+  background: #fff;
+  color: var(--p-ink);
+  border-color: var(--p-line);
+}
+
+.panel {
+  border-radius: 0 10px 10px 10px;
+  min-height: 150px;
+}
+
+.changelog {
+  list-style: none;
+  margin: 0;
+  padding: 8px 16px;
+}
+
+.changelog li {
+  padding: 9px 0;
+  border-bottom: 1px solid #eef0f3;
+}
+
+.changelog li:last-child {
+  border-bottom: 0;
+}
+
+.changelog b {
+  display: inline-block;
+  width: 70px;
+  color: var(--p-sub);
+  font-weight: 600;
+}
+
+.checks td {
+  vertical-align: top;
+}
+
+.failRow {
+  background: #fffafa !important;
+}
+
+.help {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--p-red);
+  background: #fff;
+  border-radius: 0 6px 6px 0;
+  animation: open 200ms ease;
+}
+
+.help p {
+  margin: 0 0 10px;
+  max-width: 62ch;
+}
+
+@keyframes open {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+.since {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--p-sub);
+}
+
+.allGood {
+  margin: 0;
+  padding: 12px 16px;
+  color: var(--p-green);
+  font-weight: 600;
+  border-bottom: 1px solid #eef0f3;
+}
+
+/* The toast in the comparison version */
+
+.toast {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 320px;
+  padding: 12px 14px 15px;
+  border-radius: 8px;
+  background: #1f2330;
+  color: #fff;
+  box-shadow: 0 16px 32px -12px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  animation: toastIn 250ms cubic-bezier(.2, .7, .2, 1);
+  z-index: 6;
+}
+
+.toastIcon {
+  color: #fbbf24;
+}
+
+.toastTimer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: #fbbf24;
+  transform-origin: left;
+  animation: drain linear forwards;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+@keyframes drain {
+  to { transform: scaleX(0); }
+}
+
+@container (max-width: 640px) {
+  .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .listCard {
+    overflow-x: auto;
+  }
+
+  .toast {
+    left: 16px;
+    right: 16px;
+    width: auto;
+  }
+}

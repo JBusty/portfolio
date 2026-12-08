@@ -226,7 +226,7 @@ const INPUT_ICONS: Record<(typeof MACHINE_INPUTS)[number]['icon'], ReactNode> = 
 // The inputs: three throws in quick succession (each leaves before the last has landed), the first
 // with the pull, all in the hopper by the time the steps start (LEAD), so the screen never competes with them.
 const THROWS = 3, THROW_FROM = 0, THROW_EVERY = 600;
-// One thunk when the feature ships: the machine and everything on it dips and settles. Added on top of
+// One thunk on the pull and another when the feature ships: the machine and everything on it dips and settles. Added on top of
 // each layer's own transform; the floor shadow, Dr. Squash and the tray stay put.
 const THUNK: Keyframe[] = [[0, 0], [0, 2.2], [-0.8, -0.7], [0.6, 0.4], [0, 0]].map(([x, y]) => ({ transform: `translate(${x}px, ${y}px)` }));
 const TOSS_ARM: Keyframe[] = [{ transform: 'rotate(0deg)' }, { transform: 'rotate(22deg)', offset: 0.35 }, { transform: 'rotate(-26deg)', offset: 0.6 }, { transform: 'rotate(0deg)' }];
@@ -317,9 +317,17 @@ export default function MachineHero() {
   const [tray, setTray] = useState<{ id: number; f: MachineFeature }[]>([]);
   const [junk, setJunk] = useState<{ id: number; label: string; icon: (typeof MACHINE_INPUTS)[number]['icon']; tilt: number }[]>([]);
 
+  // The thunk, on the pull and as the feature ships. The screen and the characters ride along, so nothing comes apart.
+  const thunk = useCallback(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    bmRef.current?.querySelectorAll(`:scope > :is(.${s.body}, .${s.screen}, .${s.lever}, .${s.dog}, .${s.josh}, .${s.chuteFront}, .${s.say})`)
+      .forEach(el => el.animate(THUNK, { duration: 380, easing: 'ease-out', composite: 'add' }));
+  }, []);
+
   const run = useCallback(() => {
     if (runningRef.current) return;
     runningRef.current = true;
+    thunk();
     clearTimeout(coolT.current);
     setRunning(true); setUsed(true); setHot(false);
     const f = MACHINE_FEATURES[nextRef.current++ % MACHINE_FEATURES.length];
@@ -341,16 +349,12 @@ export default function MachineHero() {
       // machine off: chips, bar and gauge all go back to idle
       later(1400, () => { runningRef.current = false; setRunning(false); setStage(-1); setJunk([]); });
     });
-  }, []);
+  }, [thunk]);
 
   useEffect(() => () => { timers.current.forEach(clearTimeout); clearTimeout(coolT.current); }, []);
 
-  // the thunk as the feature ships (the screen and the characters ride along, so nothing comes apart)
-  useEffect(() => {
-    if (stage !== 5 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    bmRef.current?.querySelectorAll(`:scope > :is(.${s.body}, .${s.screen}, .${s.lever}, .${s.dog}, .${s.josh}, .${s.chuteFront}, .${s.say})`)
-      .forEach(el => el.animate(THUNK, { duration: 380, easing: 'ease-out', composite: 'add' }));
-  }, [stage]);
+  // the thunk as the feature ships (the pull gets one too, from run)
+  useEffect(() => { if (stage === 5) thunk(); }, [stage, thunk]);
 
   // Fixed size: full size on wide screens, one smaller step on small laptops/tablets.
   // Only once it's stacked (≤1000px) does it shrink to fit, because a phone can't hold it.
