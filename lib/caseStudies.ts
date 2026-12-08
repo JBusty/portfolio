@@ -22,6 +22,8 @@ export interface CaseStudyCaption {
   body: string;
 }
 
+export type BeforeNote = { x: number; y: number; w: number; h: number; title: string; body: string };
+
 export interface CaseStudyImages {
   logo?: string;
   problem?: string;
@@ -29,6 +31,15 @@ export interface CaseStudyImages {
   wireframeCaptions?: CaseStudyCaption[];
   solution?: string[];
   solutionCaptions?: CaseStudyCaption[];
+  /** A screen from before the work, shown beside the problem. Never a finished design. */
+  before?: {
+    src: string;
+    alt: string;
+    /** Heading in the inspector, e.g. "Active, with nothing set up". */
+    title: string;
+    /** What's wrong on the screen, shown one at a time in the inspector. x, y, w, h are % of the image. */
+    notes: BeforeNote[];
+  };
 }
 
 export interface CaseStudy {
@@ -36,6 +47,8 @@ export interface CaseStudy {
   summary: string;
   problemTitle: string[];
   problemBody: string[];
+  /** One line that closes the problem and hands off to the key decision. */
+  problemReframe?: string;
   decisionQuestion: string;
   decisionContext: string;
   decisionAnswerTitle: string;
@@ -66,6 +79,17 @@ export const CASE_STUDIES: Partial<Record<string, CaseStudy>> = {
     images: {
       logo: '/images/shared/red-canary-hero.png',
       problem: '/images/identity-profiles/problem-overview.png',
+      before: {
+        src: '/images/identity-profiles/before-identity.png',
+        alt: 'The old identity profile: an email address, then key-value pairs for discovery, usernames, SIDs, names and emails, and a few true/false reporting tags',
+        title: 'An identity, as key-value pairs',
+        notes: [
+          { x: 16.5, y: 7.7, w: 82.2, h: 9.4, title: 'Who, not what', body: 'The top of the page is an email address and where it was discovered. Nothing here says whether this identity is behaving normally.' },
+          { x: 18.1, y: 33.0, w: 38.6, h: 25.7, title: 'Key-value pairs, nothing more', body: 'Whatever the identity provider sent over: usernames, SIDs, names, emails. What the account is called, not what it has done. Two of the fields are empty.' },
+          { x: 58.4, y: 21.9, w: 38.6, h: 13.3, title: 'Raw flags', body: 'local_account true, domain_account false. Data an analyst has to interpret for themselves.' },
+          { x: 16.5, y: 62.5, w: 82.2, h: 24, title: 'Zero correlation', body: 'Nothing connects this identity to its activity, its logins, or what normal looks like for it. Any answer has to be pieced together somewhere else.' },
+        ],
+      },
       wireframes: ['/images/identity-profiles/wireframe-1.svg'],
       wireframeCaptions: [
         { label: 'Early structure', body: 'The two-column behavioral split — consistent signals left, anomalies right — tested in grey boxes before any visual polish.' },
@@ -87,9 +111,12 @@ export const CASE_STUDIES: Partial<Record<string, CaseStudy>> = {
       "I led the redesign of Red Canary's Identity Profiles, introducing actionable insights powered by generative AI and a modernized user experience. The update strengthened customer retention and gave us a significant competitive edge in a previously stagnant area of UX.",
     problemTitle: ['Flat. Boring.', 'Behind the curve'],
     problemBody: [
-      "The original Identity Profiles were a wall of raw activity. Customers found them unhelpful, and compared with competitors' identity tools, the experience felt behind in both utility and perception.",
-      'The team also had strong in-house GenAI capabilities, but the real design problem was deciding how to use them without making analysts read a novel in the middle of an investigation.',
+      'An analyst is mid-investigation and opens an identity to answer one question: is this account behaving like itself?',
+      "The profile couldn't tell them. It was a basic page of key-value pairs, whatever the identity provider sent over: usernames, SIDs, emails, a few true/false tags. **Zero correlation, zero insight.** Any answer had to be pieced together somewhere else, by hand.",
+      "Customers told us the pages were unhelpful, and they were comparing them, unfavorably, with competitors' identity tools.",
+      'We had strong in-house GenAI that could fill the gap, and could just as easily create a new problem: an analyst asked to read a novel in the middle of an investigation.',
     ],
+    problemReframe: 'The data was all there. Nothing on the page connected it.',
     decisionQuestion: 'How much GenAI content is too much?',
     decisionContext:
       "We had an in-house GenAI product with a lot of untapped potential. It could generate plenty of content, but that did not mean customers needed to read all of it.",
@@ -99,7 +126,7 @@ export const CASE_STUDIES: Partial<Record<string, CaseStudy>> = {
     outcomes: {
       painPoints: [
         'Customers said identity pages were unhelpful and were comparing them unfavorably to competitors.',
-        'Important identity context was buried in long pages instead of surfaced as actionable insight.',
+        'Identity pages listed raw key-value data with no correlation or insight.',
       ],
       role: [
         'Owned the full design process from research and ideation through prototyping and handoff.',
@@ -195,9 +222,11 @@ export const CASE_STUDIES: Partial<Record<string, CaseStudy>> = {
       "We built the Security Data Lake (SDL), a new feature enabling customers to query their Red Canary data in real time. It solved compliance pain, elevated customer satisfaction, and gave users far more transparency and control over the data they were already sending into the platform.",
     problemTitle: ['Customers sent the data.', "They just couldn't use it"],
     problemBody: [
-      'Customers had very little visibility into the huge volume of data flowing into Red Canary. Outside of detections, they had no simple way to inspect, query, or report on what was already theirs.',
-      'That gap created compliance headaches for regulated customers and blocked deeper investigations for security teams that needed more than the default product views.',
+      "A security team needs an answer from their own logs, for an audit or for an investigation that goes past the product's default views.",
+      "The data was already flowing into Red Canary, terabytes of it, but customers couldn't really get at it. It wasn't in one place, and in the product they only saw it when it was attached to a threat.",
+      "So they reached for their own tooling and queried it wherever each piece happened to live. For regulated customers that meant compliance headaches, serious enough to become a reason to leave. For security teams it meant investigations that stopped where the product's views did.",
     ],
+    problemReframe: "The data existed. It just wasn't anywhere a customer could ask it a question.",
     decisionQuestion: 'How do we handle search quotas?',
     decisionContext:
       'When customers can query data measured in terabytes, one careless search can burn through a usage limit quickly. We needed a control that informed without getting in the way.',
@@ -282,6 +311,16 @@ export const CASE_STUDIES: Partial<Record<string, CaseStudy>> = {
     images: {
       logo: '/images/shared/red-canary-hero.png',
       problem: '/images/unified-onboarding/problem-overview.png',
+      before: {
+        src: '/images/unified-onboarding/before-alert-source-active.png',
+        alt: 'The old setup screen after Activate: the button reads Deactivate, yet every certificate field is empty and the "I\'ve configured this" box is unticked',
+        title: 'Active, with nothing set up',
+        notes: [
+          { x: 88.5, y: 8.6, w: 7.4, h: 4.1, title: 'Already live', body: 'The button reads Deactivate. As far as the product knows, this integration is working.' },
+          { x: 16.7, y: 26.0, w: 29, h: 2.8, title: 'Never confirmed', body: '"I\'ve configured this integration" is still unticked. Activate didn\'t ask.' },
+          { x: 16.7, y: 35.8, w: 80.2, h: 6.6, title: 'Nothing uploaded', body: 'The required certificate reads "No file chosen", and so do the key and CA fields below it.' },
+        ],
+      },
       wireframes: ['/images/unified-onboarding/wireframe-1.svg'],
       wireframeCaptions: [
         { label: 'The accordion shell', body: 'The numbered step structure, and the rule that only one stays open, tested before any integration-specific content went near it.' },
@@ -299,11 +338,14 @@ export const CASE_STUDIES: Partial<Record<string, CaseStudy>> = {
     },
     summary:
       'Red Canary has over 100 integrations, each with its own onboarding flow. I replaced the pile of one-offs with a single adaptable pattern that survives contact with every vendor while cutting the design and engineering cost of every integration that comes after.',
-    problemTitle: ['100 integrations.', '100 different onboarding flows'],
+    problemTitle: ['It said Active.', "It wasn't"],
     problemBody: [
-      "Every time a new integration was added, onboarding was designed from scratch. The result was a product that felt inconsistent and an engineering process that couldn't scale.",
-      'The technical debt was obvious, but the bigger problem was that customers experienced meaningfully different flows depending on which integration they were setting up, and none of them were as good as they should have been.',
+      'A customer connects one of their security tools to Red Canary. They work through the setup page, press Activate, and the integration says **Active**.',
+      'Nothing checked that it was. Activate made an integration active whether it was set up properly or not, so it sat there looking healthy and sending nothing.',
+      'Customers found out the slow way: a long silence where data should be, a failing status check, or a help desk ticket that revealed an integration that had **never worked**. We later discovered many like it.',
+      "And this wasn't one bad screen. Each of Red Canary's 100+ integrations had its own setup flow, designed from scratch, so fixing it in one place fixed it nowhere else.",
     ],
+    problemReframe: "The flows weren't just inconsistent. They told customers it worked when it didn't.",
     decisionQuestion: 'Do we fix one flow at a time, or do we design a system?',
     decisionContext:
       'The safer play was incremental: fix the worst offenders and move on. The riskier play was building a unified pattern that would require more upfront investment but pay off across every integration after.',
@@ -387,6 +429,17 @@ export const CASE_STUDIES: Partial<Record<string, CaseStudy>> = {
   'status-checks': {
     images: {
       logo: '/images/shared/red-canary-hero.png',
+      problem: '/images/status-checks/problem-overview.png',
+      before: {
+        src: '/images/status-checks/before-integrations-list.png',
+        alt: 'The old integrations list: twelve integrations, every one marked Active, six of them with no telemetry for the week',
+        title: 'Twelve integrations, twelve Active',
+        notes: [
+          { x: 93.8, y: 57.4, w: 4.2, h: 35.7, title: 'Everything says Active', body: 'Every row has the same green badge. Nothing in the list says whether an integration is actually healthy.' },
+          { x: 77.1, y: 57.4, w: 4.4, h: 35.7, title: 'No data, still Active', body: 'Six of the twelve show no telemetry for the week. All six look exactly as healthy as the rest.' },
+          { x: 13.9, y: 72.3, w: 83.7, h: 2.9, title: 'Failing, and invisible', body: 'In the redesign, this is the row flagged with failing status checks. Here it looks like every other row.' },
+        ],
+      },
       wireframes: ['/images/status-checks/wireframe-1.svg'],
       wireframeCaptions: [
         { label: 'Badge placement in context', body: 'Where a health badge could sit in the integrations list, and how much a failing-checks tooltip has to say to be worth stopping for.' },
@@ -404,9 +457,11 @@ export const CASE_STUDIES: Partial<Record<string, CaseStudy>> = {
       "I designed a proactive notification system for failing integrations so customers could see problems in real time instead of discovering them during an incident. The solution reduced support load, improved troubleshooting, and strengthened trust in the platform's reliability.",
     problemTitle: ['Failures were happening.', 'Customers were blind'],
     problemBody: [
-      "Failing integrations and expired certificates were creating real security posture risk, but customers were not being told clearly when an integration had stopped working.",
-      'That gap drove support requests, slowed troubleshooting, and made the platform feel less trustworthy right when customers needed it most.',
+      'An integration stops sending data, sometimes over something as small as an expired certificate.',
+      "Nothing tells the customer. The integration still says Active, and they're now blind to whatever that tool was watching.",
+      'They find out late: during an incident, or by filing a ticket asking why the data stopped. Support absorbs the damage, troubleshooting is slow, and trust in the platform drops right when they need it most.',
     ],
+    problemReframe: 'Integrations will always fail. The damage came from finding out late.',
     decisionQuestion: 'To toast or not to toast?',
     decisionContext:
       'A small notification would have been cheap to build, but the real question was whether a toast was enough for something this important.',
@@ -512,9 +567,11 @@ export const CASE_STUDIES: Partial<Record<string, CaseStudy>> = {
       'I led the consolidation of multiple fragmented commuter products into a single cohesive platform backed by a new design system. The overhaul simplified workflows, reduced admin overhead, increased interest during demos, and helped the business win the Google contract.',
     problemTitle: ['Too many products.', 'Not enough platform'],
     problemBody: [
-      "Edenred's commuter benefits offering was a patchwork of standalone applications with inconsistent workflows, mismatched design patterns, and technical constraints that kept compounding.",
-      'That fragmentation hurt customers, slowed engineering, introduced QA issues, and made it harder to tell a polished enterprise story to prospects.',
+      "An admin needs to see one employee's commuter benefits: elections, subsidies, balances, card status, spend.",
+      'That meant four separate lookups across standalone apps, each with its own workflows and patterns, and some records admins were rebuilding by hand.',
+      'Behind the scenes every app moved on its own track. Features shipped slowly, QA issues piled up, and in demos the product looked like what it was: a patchwork, losing ground and business to competitors.',
     ],
+    problemReframe: 'Every fix made one app better and the platform no more coherent.',
     decisionQuestion: 'Do we keep separate apps, or unify them into one platform?',
     decisionContext:
       'Incremental cleanup would have been safer for engineering in the short term, but it would not address the structural issues holding the whole product line back.',
@@ -622,9 +679,11 @@ export const CASE_STUDIES: Partial<Record<string, CaseStudy>> = {
       "I designed and launched Edenred USA's first Fleet Card platform, taking it from concept to live in under a year. Built with VISA, it enabled real-time spending controls, opened a new market for the company, and converted more than 200 businesses.",
     problemTitle: ['New market.', 'Very short runway'],
     problemBody: [
-      'Edenred wanted to enter a fleet card market already dominated by a few strong incumbents. To do it well, the team needed an entirely new platform, a workable MVP, and support for a strategic VISA partnership.',
-      'The deadline was aggressive enough that every choice about scope and architecture had long-term consequences.',
+      'Edenred wanted into a fleet card market a few strong incumbents already owned, with a brand-new platform and a VISA partnership riding on it.',
+      'There was no shortage of strong ideas. The question was which of them had to exist on day one, on a deadline aggressive enough that every scope call had long-term consequences.',
+      'The hardest call was **dynamic card controls**: spending limits a fleet manager can change per card, in real time. It was what would set us apart from the incumbents, and one of the most expensive things to build. We had to fight to keep it in the MVP.',
     ],
+    problemReframe: 'Every feature had a case for launch day. The deadline only had room for some.',
     decisionQuestion: 'Where do we draw the line for what MVP means?',
     decisionContext:
       'Ambition was not the problem. The hard part was deciding what had to exist for launch versus what could come after customers were already spending in the product.',
@@ -731,9 +790,11 @@ export const CASE_STUDIES: Partial<Record<string, CaseStudy>> = {
       'Job boards search their own index, not the internet, and the hiring platforms underneath them have no cross-company search at all. RemoteTechRoles sweeps roughly 15,900 company career pages across seven ATS platforms on a schedule and hands back one list — currently 8,909 postings from 2,151 companies, across design, engineering, product, research, and writing — with the triage tools to get through it. I designed it and wrote every line of it.',
     problemTitle: ['15,900 boards.', 'No way to search across them'],
     problemBody: [
-      'Every applicant tracking system publishes a public feed per company, and none of them publish an index across companies. There is no "every job on Greenhouse" endpoint. That makes a watchlist structurally required, and a hand-typed watchlist caps your search at the companies you happened to think of.',
-      'I found that out the expensive way: a role I would have applied for was live for weeks and invisible to me, because the company was not on a list I had written by hand. Aggregators have the same shape of problem one level up — you are searching their coverage, not the market.',
+      'A role I would have applied for was live for weeks, and I never saw it.',
+      "The company wasn't on my watchlist. Applicant tracking systems publish a feed per company and no index across them; there is no \"every job on Greenhouse\" endpoint. So a watchlist is required, and a hand-typed one caps your search at the companies you happen to think of.",
+      "Aggregators don't fix it. They have the same shape of problem one level up: you're searching their coverage, not the market.",
     ],
+    problemReframe: 'The search was only ever as good as the list behind it.',
     decisionQuestion: 'Should the tool change my search for me?',
     decisionContext:
       'Every time I marked a posting not relevant I was handing over a usable signal, and four of the reasons name a filter that already exists. The tool had enough evidence to start tuning itself. The question was whether it should.',
@@ -845,9 +906,11 @@ export const CASE_STUDIES: Partial<Record<string, CaseStudy>> = {
       'I built Groundbase to solve a problem I kept running into: there are no good tools for managing the financial side of a home build. I designed the product from scratch and wrote all of the code for a platform that helps owner-builders and contractors manage budgets, milestones, and draw requests in one place.',
     problemTitle: ['Home building is still', 'spreadsheet software'],
     problemBody: [
-      'Building a home is one of the most financially complex things most people ever do, but the tools around construction loans, draw schedules, contingency budgets, and contractor coordination are still shockingly bad.',
-      "Most people manage six-figure decisions in a spreadsheet and a group chat. Contractors are not much better off either; they are often chasing approvals over text with no shared source of truth.",
+      'When I was managing my own build, I ran it the way most people do: spreadsheets for the money and a group chat for the decisions.',
+      'Each spreadsheet answered one question: the loan, the draws, the budget, the schedule. None of them showed the bigger picture, whether the build was still on plan and what the next decision would do to it.',
+      'Contractors had it no better, chasing approvals over text with no shared record. Building a home is one of the most financially complex things most people ever do, and the tools around it are still shockingly bad.',
     ],
+    problemReframe: "I didn't need a better spreadsheet. I needed a system that held the whole build.",
     decisionQuestion: 'Do we build for owners, contractors, or both from day one?',
     decisionContext:
       'Building for either audience alone would already be hard. Building for both changes the entire data model, which made this the foundational product decision.',
