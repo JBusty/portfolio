@@ -134,11 +134,6 @@
   background: var(--p-blue-soft);
 }
 
-/* Room above for pin 2, so it doesn't sit on the 2a label. */
-.sub {
-  padding-top: 14px;
-}
-
 .sub h5 {
   margin: 0 0 4px;
   font-size: 14px;
@@ -183,28 +178,6 @@
   font-size: 12.5px;
 }
 
-.field {
-  display: grid;
-  gap: 4px;
-  margin-bottom: 12px;
-  max-width: 420px;
-}
-
-.field > span {
-  font-weight: 600;
-  font-size: 13px;
-}
-
-.field input,
-.field select,
-.field textarea {
-  border: 1px solid var(--p-line);
-  border-radius: 6px;
-  padding: 7px 10px;
-  font: inherit;
-  background: #fff;
-}
-
 .checks {
   display: grid;
   gap: 8px;
@@ -220,23 +193,8 @@
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: 16px;
-}
-
-.oneoff {
-  margin-top: 16px;
-  padding: 16px;
-}
-
-.flat {
-  margin-top: 6px;
-  padding-top: 14px;
-  border-top: 1px dashed var(--p-line);
-}
-
-.flat details {
-  margin-top: 4px;
-  color: var(--p-sub);
+  /* Room for the pin, which sits just above Save. */
+  margin-top: 30px;
 }
 
 .result {
@@ -256,29 +214,6 @@
   color: #fff;
   font-size: 20px;
   font-weight: 800;
-}
-
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
-  border: 1px solid var(--p-line);
-  border-radius: 8px;
-  background: #fff;
-  margin: 6px 0;
-}
-
-.never {
-  color: var(--p-sub);
-  font-size: 13px;
-}
-
-.caption {
-  margin: 0 0 8px;
-  color: var(--p-red);
-  font-weight: 600;
 }
 
 @container (max-width: 640px) {

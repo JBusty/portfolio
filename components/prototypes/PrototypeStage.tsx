@@ -3,13 +3,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import s from './stage.module.css';
 
-export interface StageMode<K extends string> {
-  key: K;
-  label: string;
-  /** A line under the toolbar. Leave it out where the notes already say it. */
-  hint?: string;
-}
-
 /**
  * A design note pinned to part of the prototype. The prototype marks the element it
  * is about with `data-note={n}`; the stage finds it, pins it, and keeps the pin on it
@@ -37,33 +30,24 @@ function sameBoxes(a: Record<number, Box>, b: Record<number, Box>) {
 }
 
 /**
- * The shell every case-study prototype sits in: a version switch (what shipped vs.
- * what came before), a reset, and the product frame with design notes pinned to it.
- * Each note says why a part exists and gives one thing to try, which ticks itself
- * off once the visitor has done it.
- *
- * Notes describe what shipped, so their pins show only on the first mode.
+ * The shell every case-study prototype sits in: a reset, and the product frame with a
+ * design note pinned to it. The note says why the design works and gives one thing to
+ * try, which ticks itself off once the visitor has done it. The "before" lives in the
+ * Problem section above, so there is no version switch here.
  */
-export default function PrototypeStage<K extends string>({
+export default function PrototypeStage({
   lead,
-  modes,
-  mode,
-  onMode,
   onReset,
   notes = [],
   children,
 }: {
   /** How to start, at the left of the toolbar. */
   lead: ReactNode;
-  modes: StageMode<K>[];
-  mode: K;
-  onMode: (mode: K) => void;
   onReset: () => void;
   notes?: StageNote[];
   children: ReactNode;
 }) {
-  const current = modes.find((m) => m.key === mode);
-  const notesOn = notes.length > 0 && mode === modes[0]?.key;
+  const notesOn = notes.length > 0;
   const baseId = useId();
 
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -133,25 +117,10 @@ export default function PrototypeStage<K extends string>({
     <div className={s.stage}>
       <div className={s.toolbar}>
         <span className={s.lead}>{lead}</span>
-        <div className={s.seg} role="group" aria-label="Which version">
-          {modes.map((m) => (
-            <button
-              key={m.key}
-              type="button"
-              aria-pressed={m.key === mode}
-              className={`${s.segBtn} ${m.key === mode ? s.segOn : ''}`}
-              // Pressing the version already showing would wipe the visitor's progress.
-              onClick={() => m.key !== mode && onMode(m.key)}
-            >
-              {m.label}
-            </button>
-          ))}
-        </div>
         <button type="button" className={s.reset} onClick={onReset}>
           Reset
         </button>
       </div>
-      {current?.hint && <p className={s.hint}>{current.hint}</p>}
 
       <div className={notes.length ? s.body : undefined}>
         <div className={s.frameWrap} ref={wrapRef}>
@@ -191,8 +160,7 @@ export default function PrototypeStage<K extends string>({
         </div>
 
         {notes.length > 0 && (
-          <aside className={`${s.notes} ${notesOn ? '' : s.notesOff}`} aria-label="Design notes">
-            {!notesOn && <p className={s.notesCaption}>These notes describe what shipped.</p>}
+          <aside className={s.notes} aria-label="Design notes">
             <ol className={s.noteList}>
               {notes.map((note) => (
                 <li

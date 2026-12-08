@@ -16,12 +16,43 @@
 .issueWrap {
   position: relative;
   display: inline-flex;
-  /* Room for pin 1, which sits on the top-left corner, so it doesn't cover the ⚠. */
-  padding-left: 14px;
 }
 
 .issueWrap > span:first-child {
-  cursor: help;
+  cursor: pointer;
+}
+
+/* Every row opens its integration: show it on hover. */
+.row {
+  cursor: pointer;
+}
+
+/* Room for the pin, which sits on the left edge of the Fortinet row, beside the name. */
+.listCard th:first-child,
+.listCard td:first-child {
+  padding-left: 22px;
+}
+
+.nameCell {
+  position: relative;
+}
+
+/* A 1px point at the middle of the row's left edge; the stage centres pin 1 on it. */
+.pinAnchor {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.row:hover > td {
+  background: #eef3fb;
+}
+
+.row:hover button {
+  text-decoration: underline;
 }
 
 .tip {
@@ -95,6 +126,11 @@
   gap: 2px;
 }
 
+/* Grid items stretch by default, which pulled the Status badge across the whole column. */
+.summary > div > span:last-child {
+  justify-self: start;
+}
+
 .summary > div > span:first-child {
   font-size: 11.5px;
   font-weight: 700;
@@ -121,6 +157,20 @@
   font-weight: 600;
   padding: 8px 16px;
   cursor: pointer;
+}
+
+.tab {
+  position: relative;
+}
+
+/* A 1px point just past an element's right edge, at its middle; the stage centres a pin on it. */
+.sidePinAnchor {
+  position: absolute;
+  left: calc(100% + 18px);
+  top: 50%;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
 }
 
 .tab:hover {
@@ -177,6 +227,11 @@
   animation: open 200ms ease;
 }
 
+.recheck {
+  position: relative;
+  display: inline-block;
+}
+
 .help p {
   margin: 0 0 10px;
   max-width: 62ch;
@@ -200,49 +255,6 @@
   border-bottom: 1px solid #eef0f3;
 }
 
-/* The toast in the comparison version */
-
-.toast {
-  position: absolute;
-  right: 24px;
-  bottom: 24px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 320px;
-  padding: 12px 14px 15px;
-  border-radius: 8px;
-  background: #1f2330;
-  color: #fff;
-  box-shadow: 0 16px 32px -12px rgba(0, 0, 0, 0.45);
-  overflow: hidden;
-  animation: toastIn 250ms cubic-bezier(.2, .7, .2, 1);
-  z-index: 6;
-}
-
-.toastIcon {
-  color: #fbbf24;
-}
-
-.toastTimer {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 3px;
-  width: 100%;
-  background: #fbbf24;
-  transform-origin: left;
-  animation: drain linear forwards;
-}
-
-@keyframes toastIn {
-  from { opacity: 0; transform: translateY(12px); }
-}
-
-@keyframes drain {
-  to { transform: scaleX(0); }
-}
-
 @container (max-width: 640px) {
   .summary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -250,11 +262,5 @@
 
   .listCard {
     overflow-x: auto;
-  }
-
-  .toast {
-    left: 16px;
-    right: 16px;
-    width: auto;
   }
 }

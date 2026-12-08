@@ -171,3 +171,36 @@
     transition-duration: 1ms !important;
   }
 }
+
+/* Pin anchors. The stage centres its pin on the top-left of whatever carries data-note,
+   so these 1px points put the pin beside the thing to click instead of on top of it.
+   The parent needs position: relative (or use .pinHost). */
+.pinHost {
+  position: relative;
+}
+
+.pinLeft,
+.pinRight {
+  position: absolute;
+  top: 50%;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.pinLeft {
+  left: -18px;
+}
+
+.pinRight {
+  left: calc(100% + 18px);
+}
+
+.pinAbove {
+  position: absolute;
+  left: 50%;
+  top: -16px;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
