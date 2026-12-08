@@ -1,0 +1,293 @@
+.nameRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nameLabel {
+  font-size: 21px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: #fff;
+  padding: 7px 12px;
+  font: inherit;
+  font-size: 18px;
+  color: var(--p-ink);
+}
+
+.name:focus {
+  border-color: var(--p-blue);
+  outline: none;
+}
+
+.invalid,
+.invalid:focus {
+  border-color: var(--p-red);
+}
+
+.err {
+  margin: 8px 0 0;
+  color: var(--p-red);
+  font-weight: 600;
+}
+
+.spine {
+  margin-top: 16px;
+  overflow: hidden;
+}
+
+.stage {
+  border-bottom: 1px solid var(--p-line);
+}
+
+.stage:last-child {
+  border-bottom: 0;
+}
+
+.stageHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  background: #fff;
+  padding: 13px 16px;
+  text-align: left;
+  color: var(--p-ink);
+  cursor: pointer;
+}
+
+.stageHead:hover {
+  background: #f8f9fb;
+}
+
+.stageOpen .stageHead {
+  background: #dbe8fd;
+}
+
+.stageErr .stageHead {
+  background: var(--p-red-soft);
+  color: var(--p-red);
+}
+
+.stageMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--p-sub);
+  font-size: 13px;
+}
+
+.okText {
+  color: var(--p-green);
+  font-weight: 600;
+}
+
+.stageBody {
+  padding: 16px;
+  animation: open 200ms ease;
+}
+
+@keyframes open {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+.sources {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.source {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  border: 1px solid var(--p-line);
+  border-radius: 8px;
+  background: #fff;
+  padding: 12px 14px;
+  color: var(--p-ink);
+  cursor: pointer;
+}
+
+.source span {
+  color: var(--p-sub);
+  font-size: 13px;
+}
+
+.source:hover {
+  border-color: #c5c9d2;
+}
+
+.sourceOn,
+.sourceOn:hover {
+  border-color: var(--p-blue);
+  box-shadow: 0 0 0 1px var(--p-blue);
+  background: var(--p-blue-soft);
+}
+
+/* Room above for pin 2, so it doesn't sit on the 2a label. */
+.sub {
+  padding-top: 14px;
+}
+
+.sub h5 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.sub h5:not(:first-child) {
+  margin-top: 18px;
+}
+
+.sub p {
+  margin: 0 0 12px;
+}
+
+.success {
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: var(--p-green-soft);
+  border: 1px solid #b7e2c4;
+  color: var(--p-green);
+  font-weight: 600;
+}
+
+.copy {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 6px 12px;
+  margin: 8px 0 14px;
+}
+
+.copy dt {
+  font-weight: 600;
+}
+
+.copy dd {
+  margin: 0;
+  padding: 6px 10px;
+  background: #f1f3f6;
+  border-radius: 4px;
+  font-size: 12.5px;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 12px;
+  max-width: 420px;
+}
+
+.field > span {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.field input,
+.field select,
+.field textarea {
+  border: 1px solid var(--p-line);
+  border-radius: 6px;
+  padding: 7px 10px;
+  font: inherit;
+  background: #fff;
+}
+
+.checks {
+  display: grid;
+  gap: 8px;
+}
+
+.checks label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.oneoff {
+  margin-top: 16px;
+  padding: 16px;
+}
+
+.flat {
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--p-line);
+}
+
+.flat details {
+  margin-top: 4px;
+  color: var(--p-sub);
+}
+
+.result {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 28px;
+}
+
+.big {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--p-green);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--p-line);
+  border-radius: 8px;
+  background: #fff;
+  margin: 6px 0;
+}
+
+.never {
+  color: var(--p-sub);
+  font-size: 13px;
+}
+
+.caption {
+  margin: 0 0 8px;
+  color: var(--p-red);
+  font-weight: 600;
+}
+
+@container (max-width: 640px) {
+  .sources {
+    grid-template-columns: 1fr;
+  }
+
+  .nameRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

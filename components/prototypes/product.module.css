@@ -1,0 +1,173 @@
+/* Shared pieces for the product rebuilds inside case-study prototypes. Fixed light
+   colours on purpose: a prototype reads as a usable screenshot, so it does not
+   follow the site's theme. */
+
+.app {
+  --p-bg: #f4f5f7;
+  --p-card: #ffffff;
+  --p-line: #e2e4e9;
+  --p-ink: #1f2330;
+  --p-sub: #687083;
+  --p-blue: #2563eb;
+  --p-blue-soft: #e8efff;
+  --p-green: #15803d;
+  --p-green-soft: #e7f6ec;
+  --p-amber: #a35a00;
+  --p-amber-soft: #fff4df;
+  --p-red: #b42318;
+  --p-red-soft: #fdecea;
+  --p-mono: var(--font-mono), ui-monospace, monospace;
+
+  position: relative;
+  container-type: inline-size;
+  background: var(--p-bg);
+  color: var(--p-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  padding: 24px 28px 28px;
+  text-align: left;
+}
+
+/* A viewport query, not a container one: .app is the container, and a container
+   query can't restyle the container itself. */
+@media (max-width: 640px) {
+  .app {
+    padding: 16px;
+  }
+}
+
+.app button {
+  font: inherit;
+}
+
+.app :focus-visible {
+  outline: 2px solid var(--p-blue);
+  outline-offset: 1px;
+}
+
+.title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.sub {
+  margin: 4px 0 0;
+  color: var(--p-sub);
+}
+
+.card {
+  background: var(--p-card);
+  border: 1px solid var(--p-line);
+  border-radius: 10px;
+}
+
+.btn {
+  border: 1px solid var(--p-line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--p-ink);
+  font-weight: 600;
+  padding: 7px 14px;
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: #c5c9d2;
+}
+
+.btnPrimary {
+  border: 0;
+  border-radius: 6px;
+  background: var(--p-blue);
+  color: #fff;
+  font-weight: 600;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+.btnPrimary:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.btnPrimary:disabled,
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--p-blue);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 4px;
+  padding: 1px 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badgeGreen { background: var(--p-green); color: #fff; }
+.badgeAmber { background: #fbbf24; color: #3b2a00; }
+.badgeRed { background: #dc2626; color: #fff; }
+.badgeGrey { background: #e6e8ec; color: var(--p-sub); }
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 9px 12px;
+  border-bottom: 1px solid #eef0f3;
+}
+
+.table th {
+  font-weight: 600;
+  background: #f8f9fb;
+  font-size: 13px;
+}
+
+.table tbody tr:nth-child(even) {
+  background: #fafbfc;
+}
+
+.mono {
+  font-family: var(--p-mono);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app *,
+  .app *::before,
+  .app *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

@@ -11,6 +11,7 @@ import ImageViewer from '@/components/ImageViewer';
 import Mark from '@/components/Mark';
 import ScrollReveal from '@/components/ScrollReveal';
 import SectionHead from '@/components/SectionHead';
+import { PROTOTYPES } from '@/components/prototypes';
 import { getCaseStudy, type CaseStudyCard } from '@/lib/caseStudies';
 import { PROJECTS } from '@/lib/data';
 import { imageMeta } from '@/lib/imageMeta';
@@ -31,6 +32,7 @@ export default function CaseStudyPage({ params }: { params: Promise<{ slug: stri
   if (!p) notFound();
 
   const study = getCaseStudy(p);
+  const Prototype = PROTOTYPES[p.slug];
   const idx = PROJECTS.indexOf(p);
   const next = PROJECTS[(idx + 1) % PROJECTS.length];
   const prev = PROJECTS[(idx - 1 + PROJECTS.length) % PROJECTS.length];
@@ -232,7 +234,7 @@ export default function CaseStudyPage({ params }: { params: Promise<{ slug: stri
                 {study.summary}
               </p>
             </div>
-            {study.images?.problem && <ProblemImage src={study.images.problem} alt={`${p.title} — problem overview`} />}
+            <ProblemArt />
           </ScrollReveal>
         </div>
       </section>
@@ -267,17 +269,10 @@ export default function CaseStudyPage({ params }: { params: Promise<{ slug: stri
                 ))}
               </div>
             </div>
-            <ProblemArt />
+            {study.images?.problem && <ProblemImage src={study.images.problem} alt={`${p.title} — problem overview`} />}
           </ScrollReveal>
         </div>
       </section>
-
-      <KeyDecisionBlock
-        question={study.decisionQuestion}
-        context={study.decisionContext}
-        answerTitle={study.decisionAnswerTitle}
-        answerBody={study.decisionAnswerBody}
-      />
 
       <CSection eyebrow={renderSubTitle(study.solutionTitle)} title="The Solution">
         {study.solutionIntro ? <p style={cssCopy()}>{study.solutionIntro}</p> : null}
@@ -294,6 +289,20 @@ export default function CaseStudyPage({ params }: { params: Promise<{ slug: stri
           ))}
         </div>
       </CSection>
+
+      <KeyDecisionBlock
+        question={study.decisionQuestion}
+        context={study.decisionContext}
+        answerTitle={study.decisionAnswerTitle}
+        answerBody={study.decisionAnswerBody}
+      />
+
+      {/* Right after the key decision: each prototype is built around it. */}
+      {Prototype && (
+        <CSection eyebrow={<>Rebuilt with sample data<span className="accent">.</span></>} title="Try it">
+          <Prototype />
+        </CSection>
+      )}
 
       <CSection eyebrow={renderSubTitle(study.processTitle)} title="The Process">
         <ProcessTimeline steps={timelineSteps} />
