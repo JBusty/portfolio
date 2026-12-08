@@ -9,6 +9,7 @@ import { faDraftingCompass, faFlag } from '@fortawesome/free-solid-svg-icons';
 import CaseImage from '@/components/CaseImage';
 import ImageViewer from '@/components/ImageViewer';
 import Mark from '@/components/Mark';
+import ProblemInspector from '@/components/ProblemInspector';
 import ScrollReveal from '@/components/ScrollReveal';
 import SectionHead from '@/components/SectionHead';
 import { PROTOTYPES } from '@/components/prototypes';
@@ -234,7 +235,8 @@ export default function CaseStudyPage({ params }: { params: Promise<{ slug: stri
                 {study.summary}
               </p>
             </div>
-            <ProblemArt />
+            {/* The finished design: the summary is where we say what was built. */}
+            {study.images?.problem && <ProblemImage src={study.images.problem} alt={`${p.title} — overview`} />}
           </ScrollReveal>
         </div>
       </section>
@@ -264,12 +266,38 @@ export default function CaseStudyPage({ params }: { params: Promise<{ slug: stri
               <div style={{ display: 'grid', gap: 20, marginTop: 40 }}>
                 {study.problemBody.map((paragraph, index) => (
                   <p key={`${p.slug}-problem-${index}`} style={cssCopy()}>
-                    {paragraph}
+                    {renderBold(paragraph)}
                   </p>
                 ))}
               </div>
+              {study.problemReframe && (
+                <p style={{
+                  margin: '40px 0 0',
+                  paddingLeft: 20,
+                  borderLeft: '3px solid var(--accent)',
+                  fontSize: 'clamp(20px, 1.9vw, 26px)',
+                  lineHeight: 1.3,
+                  letterSpacing: '-0.01em',
+                  fontWeight: 600,
+                  color: 'var(--ink)',
+                  maxWidth: '34ch',
+                }}>
+                  {study.problemReframe}
+                </p>
+              )}
             </div>
-            {study.images?.problem && <ProblemImage src={study.images.problem} alt={`${p.title} — problem overview`} />}
+            {/* Only ever a screen from before the work. Without one, the drawn art. */}
+            {study.images?.before ? (
+              <ProblemInspector
+                src={study.images.before.src}
+                alt={study.images.before.alt}
+                notes={study.images.before.notes}
+                heading={study.images.before.title}
+                kicker="The old screen"
+              />
+            ) : (
+              <ProblemArt />
+            )}
           </ScrollReveal>
         </div>
       </section>
@@ -821,6 +849,13 @@ function cssCopy(): CSSProperties {
     color: 'var(--ink-2)',
     maxWidth: '62ch',
   };
+}
+
+/** Problem copy marks a word or two with **double asterisks** for emphasis. */
+function renderBold(text: string) {
+  return text.split(/\*\*(.+?)\*\*/g).map((part, i) =>
+    i % 2 ? <b key={i} style={{ color: 'var(--ink)', fontWeight: 600 }}>{part}</b> : part,
+  );
 }
 
 function renderSubTitle(lines: string[]) {
