@@ -146,21 +146,24 @@ export default function PrototypeStage({
 
   return (
     <div className={s.stage}>
-      {intro && (
-        <p className={s.intro}>
-          <b>{intro.title}.</b> {intro.body}
-        </p>
-      )}
-
-      <div className={s.toolbar}>
-        {task?.tryIt && (
-          <p className={`${s.lead} ${task.done ? s.leadDone : ''}`}>
-            <span className={s.leadPin} aria-hidden="true">{task.done ? '✓' : task.n}</span>
-            <span>
-              <b>Try it:</b> {task.tryIt}
-              {task.done && <span className={s.srOnly}> (done)</span>}
-            </span>
-          </p>
+      <div className={intro || task?.tryIt ? `${s.toolbar} ${s.callout}` : s.toolbar}>
+        {(intro || task?.tryIt) && (
+          <div className={s.calloutText}>
+            {intro && (
+              <p className={s.intro}>
+                <b>{intro.title}.</b> {intro.body}
+              </p>
+            )}
+            {task?.tryIt && (
+              <p className={s.lead}>
+                <span className={s.leadPin} aria-hidden="true">{task.done ? '✓' : task.n}</span>
+                <span>
+                  <b>Try it:</b> {task.tryIt}
+                  {task.done && <span className={s.srOnly}> (done)</span>}
+                </span>
+              </p>
+            )}
+          </div>
         )}
         <button type="button" className={s.reset} onClick={onReset}>
           Reset

@@ -10,16 +10,30 @@
   flex-wrap: wrap;
 }
 
-/* The one thing to do, above the frame: the first thing read, on phones too. */
+/* The framing line and the one thing to do, together in one callout above the
+   frame: the first thing read, on phones too. */
+.callout {
+  padding: 14px 14px 14px 18px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--wash-1);
+}
+
+.calloutText {
+  flex: 1 1 320px;
+  display: grid;
+  gap: 10px;
+}
+
 .lead {
-  margin: 0 auto 0 0;
+  margin: 0;
   display: flex;
   align-items: flex-start;
   gap: 10px;
   font-size: 16px;
   line-height: 1.45;
   color: var(--ink-2, var(--ink));
-  transition: color 300ms;
 }
 
 .lead b {
@@ -38,16 +52,6 @@
   font-weight: 700;
   display: grid;
   place-items: center;
-  transition: background 300ms;
-}
-
-.leadDone,
-.leadDone b {
-  color: var(--ok, #2F7D5B);
-}
-
-.leadDone .leadPin {
-  background: var(--ok, #2F7D5B);
 }
 
 .reset {
@@ -89,7 +93,7 @@
   white-space: nowrap;
 }
 
-/* Framing line, above the instruction. */
+/* Framing line, first in the callout. */
 .intro {
   margin: 0;
   max-width: 72ch;
