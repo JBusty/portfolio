@@ -91,7 +91,7 @@
   font-size: 14px; color: var(--sub, #5A6172);
   animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.8s backwards;
 }
-.bring span { font-size: 12px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+.bring span { font-size: 14px; font-weight: 500; }
 .bring a { font-weight: 600; color: var(--ink-2, #2C3446); text-decoration: none; }
 .bring a:hover { color: var(--accent, #3D5A80); text-decoration: underline; text-underline-offset: 3px; }
 .bring i { font-style: normal; color: var(--rule-strong, rgba(27, 34, 51, 0.3)); }

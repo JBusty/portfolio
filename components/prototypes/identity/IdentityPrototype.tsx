@@ -7,13 +7,31 @@ import s from './identity.module.css';
 
 type Facet = 'geo' | 'vpn' | 'browser' | 'ip';
 
-// One note, one action: open an anomaly and see the logins behind it.
-const NOTE: StageNote = {
-  n: 1,
-  title: 'Consistent vs. anomalous',
-  body: 'A three-sentence AI summary, then what this identity always does next to what broke pattern. Each anomaly opens its evidence.',
-  tryIt: 'Click “Way more failed logins than usual.”',
+// The redesign added three things to a page that used to be metadata only. One action
+// (open an anomaly) shows them working together: the click lands on its evidence.
+const INTRO = {
+  title: 'A whole new profile',
+  body: 'Before, this page was only the Metadata tab: key-value pairs from the identity provider. Everything else here is new.',
 };
+
+const NOTES: StageNote[] = [
+  {
+    n: 1,
+    title: 'AI summary',
+    body: 'A short GenAI wrap-up at the top answers the first question: is this account acting like itself?',
+  },
+  {
+    n: 2,
+    title: 'Behavioral insights',
+    body: 'What this identity always does, next to what broke pattern. Each anomaly opens its evidence.',
+    tryIt: 'Click “Way more failed logins than usual.”',
+  },
+  {
+    n: 3,
+    title: 'Logon insights',
+    body: 'Successful and failed logins by location, VPN, browser and IP, so an attack shows up as one bar instead of hundreds of log lines.',
+  },
+];
 
 type Row = { label: string; ok: number; failed: number; flag?: boolean };
 
@@ -105,7 +123,8 @@ export default function IdentityPrototype() {
   return (
     <PrototypeStage
       onReset={reset}
-      notes={[{ ...NOTE, done }]}
+      intro={INTRO}
+      notes={NOTES.map((n) => (n.tryIt ? { ...n, done } : n))}
     >
       <div className={p.app}>
         <div className={`${p.card} ${s.head}`}>
@@ -115,7 +134,8 @@ export default function IdentityPrototype() {
           </div>
         </div>
 
-        <blockquote className={s.summary}>
+        <blockquote className={`${s.summary} ${p.pinHost}`}>
+          <span className={p.pinLeft} data-note="1" aria-hidden="true" />
           {data.summary.map((line) => <p key={line}>{line}</p>)}
           <span className={s.aiMark}>AI summary</span>
         </blockquote>
@@ -132,7 +152,7 @@ export default function IdentityPrototype() {
               {data.anomalies.map((a, i) => (
                 <li key={a.text} className={p.pinHost}>
                   {/* The pin sits just left of the first anomaly: it's the one thing to click. */}
-                  {i === 0 && <span className={p.pinLeft} data-note="1" aria-hidden="true" />}
+                  {i === 0 && <span className={p.pinLeft} data-note="2" aria-hidden="true" />}
                   <button type="button" className={s.anomaly} onClick={() => openEvidence(a)}>
                     <span className={s.warn} aria-hidden="true">!</span>{a.text}
                   </button>
@@ -144,7 +164,10 @@ export default function IdentityPrototype() {
 
         <div className={s.tabs} role="tablist" id="idp-evidence">
           <button type="button" role="tab" aria-selected={tab === 'metadata'} className={`${s.tab} ${tab === 'metadata' ? s.tabOn : ''}`} onClick={() => setTab('metadata')}>Metadata</button>
-          <button type="button" role="tab" aria-selected={tab === 'logon'} className={`${s.tab} ${tab === 'logon' ? s.tabOn : ''}`} onClick={() => setTab('logon')}>Logon insights</button>
+          <button type="button" role="tab" aria-selected={tab === 'logon'} className={`${s.tab} ${tab === 'logon' ? s.tabOn : ''} ${p.pinHost}`} onClick={() => setTab('logon')}>
+            Logon insights
+            <span className={p.pinRight} data-note="3" aria-hidden="true" />
+          </button>
         </div>
         <div className={`${p.card} ${s.panel}`}>
           {tab === 'metadata' ? (

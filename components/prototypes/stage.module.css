@@ -89,14 +89,20 @@
   white-space: nowrap;
 }
 
-/* Design notes ------------------------------------------------------- */
-
-.body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 260px;
-  gap: 32px;
-  align-items: start;
+/* Framing line, above the instruction. */
+.intro {
+  margin: 0;
+  max-width: 72ch;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-2, var(--ink));
 }
+
+.intro b {
+  color: var(--ink);
+}
+
+/* Pins and their tooltips ---------------------------------------------- */
 
 .frameWrap {
   position: relative;
@@ -155,11 +161,6 @@
   to { transform: scale(2.1); opacity: 0; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .pulse::after { animation: none; }
-  .pin { transition: none; }
-}
-
 .outline {
   position: absolute;
   border: 2px solid #1B2233;
@@ -167,67 +168,37 @@
   box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.7);
 }
 
-.notes {
-  transition: opacity 250ms;
+/* Always dark, like the pins, whatever the site theme: it sits on the light product. */
+.tip {
+  position: absolute;
+  z-index: 3;
+  padding: 12px 14px 13px;
+  border-radius: 10px;
+  background: #1B2233;
+  color: rgba(248, 248, 247, 0.85);
+  box-shadow: 0 16px 32px -12px rgba(27, 34, 51, 0.55);
+  animation: tipIn 140ms ease-out;
 }
 
-.noteList {
-  list-style: none;
-  margin: 0;
-  padding: 20px 0 0;
-  display: grid;
-  gap: 14px;
+@keyframes tipIn {
+  from { opacity: 0; transform: translateY(4px); }
 }
 
-.note {
-  display: flex;
-  gap: 12px;
-  padding: 10px;
-  margin: 0 -10px;
-  border-radius: var(--radius-sm);
-  transition: background 200ms;
-}
-
-.noteHot {
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
-}
-
-.num {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--bone);
-  font-size: 12px;
-  font-weight: 700;
-  display: grid;
-  place-items: center;
-}
-
-.noteTitle {
+.tipTitle {
   display: block;
   font-size: 15px;
-  color: var(--ink);
-  margin-bottom: 3px;
+  color: #fff;
+  margin-bottom: 4px;
 }
 
-.noteBody {
+.tipBody {
   display: block;
   font-size: 14px;
   line-height: 1.5;
-  color: var(--ink-2, var(--ink));
 }
 
-@media (max-width: 1180px) {
-  .body {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  .noteList {
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    padding-top: 8px;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .pulse::after { animation: none; }
+  .pin { transition: none; }
+  .tip { animation: none; }
 }
-

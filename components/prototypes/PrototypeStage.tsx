@@ -5,8 +5,8 @@ import s from './stage.module.css';
 
 /**
  * A design note pinned to part of the prototype. The prototype marks the element it
- * is about with `data-note={n}`; the stage finds it, pins it, and keeps the pin on it
- * as the layout changes.
+ * is about with `data-note={n}`; the stage finds it, pins a numbered dot on it, and
+ * shows the note as a tooltip from that dot.
  */
 export interface StageNote {
   n: number;
@@ -20,6 +20,9 @@ export interface StageNote {
 
 type Box = { x: number; y: number; w: number; h: number };
 
+const TIP_W = 280;
+const GAP = 16;
+
 function sameBoxes(a: Record<number, Box>, b: Record<number, Box>) {
   const ka = Object.keys(a);
   if (ka.length !== Object.keys(b).length) return false;
@@ -30,29 +33,33 @@ function sameBoxes(a: Record<number, Box>, b: Record<number, Box>) {
 }
 
 /**
- * The shell every case-study prototype sits in: the one thing to try, a reset, and the
- * product frame with a design note pinned to it. The instruction sits above the frame
- * (so it is the first thing read, phones included) and ticks itself off once done; the
- * note beside the frame says why the design works. The "before" lives in the
- * Problem section above, so there is no version switch here.
+ * The shell every case-study prototype sits in: an optional framing line, the one
+ * thing to try, a reset, and the product frame with numbered pins on it. Each pin
+ * opens its note as a tooltip: hover or focus to peek, click to keep it open (which
+ * is also how touch screens get it). The "before" lives in the Problem section above,
+ * so there is no version switch here.
  */
 export default function PrototypeStage({
   onReset,
   notes = [],
+  intro,
   children,
 }: {
   onReset: () => void;
   notes?: StageNote[];
+  /** Optional framing above the prototype, e.g. what in the frame is new. */
+  intro?: { title: string; body?: ReactNode };
   children: ReactNode;
 }) {
-  const notesOn = notes.length > 0;
   const task = notes.find((n) => n.tryIt);
   const baseId = useId();
 
   const wrapRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const [boxes, setBoxes] = useState<Record<number, Box>>({});
-  const [hot, setHot] = useState<number | null>(null);
+  const [wrapW, setWrapW] = useState(0);
+  const [hot, setHot] = useState<number | null>(null);    // hovered or focused
+  const [open, setOpen] = useState<number | null>(null);  // clicked open
   const [pulse, setPulse] = useState(false);
 
   // Keep each pin on its element as the prototype's layout changes.
@@ -73,6 +80,7 @@ export default function PrototypeStage({
           next[Number(el.dataset.note)] = { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height };
         });
         setBoxes((prev) => (sameBoxes(prev, next) ? prev : next));
+        setWrapW(base.width);
       });
     };
 
@@ -92,7 +100,7 @@ export default function PrototypeStage({
     };
   }, [notes.length]);
 
-  // Pin 1 pulses once, the first time the frame is properly in view.
+  // The task's pin pulses once, the first time the frame is properly in view.
   useEffect(() => {
     const wrap = wrapRef.current;
     if (!wrap || notes.length === 0) return;
@@ -109,11 +117,41 @@ export default function PrototypeStage({
     return () => io.disconnect();
   }, [notes.length]);
 
-  const noteId = (n: number) => `${baseId}-note-${n}`;
-  const hotBox = notesOn && hot !== null ? boxes[hot] : undefined;
+  // A clicked-open note closes on Escape or a click anywhere else.
+  useEffect(() => {
+    if (open === null) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(null); };
+    const onDown = (e: PointerEvent) => {
+      if (!(e.target as HTMLElement).closest(`[data-stage-pin="${baseId}"]`)) setOpen(null);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onDown);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onDown);
+    };
+  }, [open, baseId]);
+
+  const tipId = (n: number) => `${baseId}-tip-${n}`;
+  const shown = hot ?? open;
+  const shownBox = shown !== null ? boxes[shown] : undefined;
+  const shownNote = notes.find((n) => n.n === shown);
+
+  // Tooltip to the right of its pin, flipped left when it would run off the frame.
+  let tipLeft = 0;
+  if (shownBox) {
+    const right = shownBox.x + GAP;
+    tipLeft = right + TIP_W <= wrapW ? right : Math.max(0, shownBox.x - GAP - TIP_W);
+  }
 
   return (
     <div className={s.stage}>
+      {intro && (
+        <p className={s.intro}>
+          <b>{intro.title}.</b> {intro.body}
+        </p>
+      )}
+
       <div className={s.toolbar}>
         {task?.tryIt && (
           <p className={`${s.lead} ${task.done ? s.leadDone : ''}`}>
@@ -129,63 +167,53 @@ export default function PrototypeStage({
         </button>
       </div>
 
-      <div className={notes.length ? s.body : undefined}>
-        <div className={s.frameWrap} ref={wrapRef}>
-          <div className={s.frame} ref={frameRef}>{children}</div>
-
-          {notesOn && (
-            <div className={s.overlay}>
-              {hotBox && (
-                <span
-                  className={s.outline}
-                  style={{ left: hotBox.x - 5, top: hotBox.y - 5, width: hotBox.w + 10, height: hotBox.h + 10 }}
-                />
-              )}
-              {notes.map((note) => {
-                const box = boxes[note.n];
-                if (!box) return null;
-                return (
-                  <button
-                    key={note.n}
-                    type="button"
-                    className={`${s.pin} ${hot === note.n ? s.pinHot : ''} ${pulse && note.n === notes[0].n ? s.pulse : ''}`}
-                    style={{ left: box.x - 12, top: box.y - 12 }}
-                    aria-label={`Note ${note.n}: ${note.title}`}
-                    aria-describedby={noteId(note.n)}
-                    onMouseEnter={() => setHot(note.n)}
-                    onMouseLeave={() => setHot(null)}
-                    onFocus={() => setHot(note.n)}
-                    onBlur={() => setHot(null)}
-                    onClick={() => document.getElementById(noteId(note.n))?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })}
-                  >
-                    {note.n}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
+      <div className={s.frameWrap} ref={wrapRef}>
+        <div className={s.frame} ref={frameRef}>{children}</div>
 
         {notes.length > 0 && (
-          <aside className={s.notes} aria-label="Design notes">
-            <ol className={s.noteList}>
-              {notes.map((note) => (
-                <li
+          <div className={s.overlay}>
+            {shownBox && (
+              <span
+                className={s.outline}
+                style={{ left: shownBox.x - 5, top: shownBox.y - 5, width: shownBox.w + 10, height: shownBox.h + 10 }}
+              />
+            )}
+            {notes.map((note) => {
+              const box = boxes[note.n];
+              if (!box) return null;
+              return (
+                <button
                   key={note.n}
-                  id={noteId(note.n)}
-                  className={`${s.note} ${notesOn && hot === note.n ? s.noteHot : ''}`}
-                  onMouseEnter={() => notesOn && setHot(note.n)}
+                  type="button"
+                  data-stage-pin={baseId}
+                  className={`${s.pin} ${shown === note.n ? s.pinHot : ''} ${pulse && note.n === (task ?? notes[0]).n ? s.pulse : ''}`}
+                  style={{ left: box.x - 12, top: box.y - 12 }}
+                  aria-label={`Note ${note.n}: ${note.title}`}
+                  aria-describedby={tipId(note.n)}
+                  aria-expanded={open === note.n}
+                  onMouseEnter={() => setHot(note.n)}
                   onMouseLeave={() => setHot(null)}
+                  onFocus={() => setHot(note.n)}
+                  onBlur={() => setHot(null)}
+                  onClick={() => setOpen((o) => (o === note.n ? null : note.n))}
                 >
-                  <span className={s.num} aria-hidden="true">{note.n}</span>
-                  <span>
-                    <b className={s.noteTitle}>{note.title}</b>
-                    <span className={s.noteBody}>{note.body}</span>
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </aside>
+                  {note.n}
+                </button>
+              );
+            })}
+            {/* Every note stays in the DOM so the pins' aria-describedby always resolves. */}
+            {notes.map((note) => (
+              <span key={note.n} id={tipId(note.n)} role="tooltip" className={s.srOnly}>
+                {note.title}. {note.body}
+              </span>
+            ))}
+            {shownBox && shownNote && (
+              <div className={s.tip} style={{ left: tipLeft, top: shownBox.y - 14, width: TIP_W }} aria-hidden="true">
+                <b className={s.tipTitle}>{shownNote.title}</b>
+                <span className={s.tipBody}>{shownNote.body}</span>
+              </div>
+            )}
+          </div>
         )}
       </div>
     </div>

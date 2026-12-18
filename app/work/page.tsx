@@ -42,7 +42,7 @@ export default function WorkPage() {
               Work that makes
             </span>
             <span className={heroStyles.heroLine} style={{ animationDelay: '100ms' }}>
-              an impact<span className="accent">.</span>
+              an impact
             </span>
           </h1>
 
@@ -70,7 +70,7 @@ export default function WorkPage() {
         <div className="container sp-bot-sm" style={{ padding: '24px 32px 160px' }}>
           <div className="work-filter-bar">
             <div className="work-filter-inner">
-              <span className="mono upper work-filter-label">Filter</span>
+              <span className="work-filter-label">Filter</span>
               {allTags.map((tag) => (
                 <button
                   key={tag}
@@ -141,24 +141,19 @@ function ProjectGroup({
           }}
         >
           <h2
-            className="mono upper"
             style={{
               margin: 0,
-              fontSize: 12,
-              fontWeight: 500,
-              letterSpacing: '0.22em',
-              color: 'var(--accent-ink)',
+              fontSize: 15,
+              fontWeight: 600,
+              letterSpacing: '-0.01em',
+              color: 'var(--ink)',
             }}
           >
             {label}
-            <span className="accent">.</span>
           </h2>
           <span style={{ fontSize: 15, color: 'var(--sub)' }}>{note}</span>
-          <span
-            className="mono"
-            style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--sub)' }}
-          >
-            {String(projects.length).padStart(2, '0')}
+          <span style={{ marginLeft: 'auto', fontSize: 14, color: 'var(--sub)' }}>
+            {projects.length} {projects.length === 1 ? 'project' : 'projects'}
           </span>
         </div>
       </ScrollReveal>

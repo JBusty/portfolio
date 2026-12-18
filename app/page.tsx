@@ -40,7 +40,7 @@ function HomeValues() {
               letterSpacing: '-0.04em',
               fontWeight: 700,
             }}>
-              How I show up<span className="accent">.</span>
+              How I show up
             </h2>
           </div>
         </div>
@@ -74,8 +74,7 @@ function ValueCard({ v }: { v: typeof VALUES[number] }) {
         background: 'var(--paper)',
         border: `1px solid ${hover ? 'var(--accent)' : 'var(--rule)'}`,
         borderRadius: 'var(--radius)',
-        padding: '28px 28px 24px',
-        minHeight: 360,
+        padding: '28px 28px 32px',
         display: 'flex',
         flexDirection: 'column',
         transform: hover ? 'translateY(-6px)' : 'translateY(0)',
@@ -113,15 +112,6 @@ function ValueCard({ v }: { v: typeof VALUES[number] }) {
         {v.body}
       </p>
 
-      <div className="mono upper" style={{
-        marginTop: 'auto',
-        paddingTop: 28,
-        fontSize: 10,
-        color: 'var(--sub)',
-        letterSpacing: '0.14em',
-      }}>
-        // {v.tag}
-      </div>
     </div>
   );
 }
@@ -230,7 +220,7 @@ function HomeJourney() {
 
   return (
     <section id="journey">
-      <SectionHead title={<>12 years,<br />one winding road<span className="accent">.</span></>} />
+      <SectionHead title={<>12 years,<br />one winding road</>} />
       <Results />
       <div className="container sp-bot-xl" style={{ padding: '0 32px 240px' }}>
         <div className="r-journey">
@@ -301,8 +291,8 @@ function HomeJourney() {
                   }}>
                     {isActive && <span style={{ position: 'absolute', inset: 4, borderRadius: '50%', background: 'var(--bone)' }} />}
                   </div>
-                  <div className="mono upper" style={{ fontSize: 10, color: 'var(--sub)', letterSpacing: '0.12em' }}>
-                    Phase 0{i + 1}
+                  <div className="label">
+                    Phase {i + 1}
                     <span style={{ margin: '0 8px', color: 'var(--rule-strong)' }}>·</span>
                     <span style={{ color: isActive ? 'var(--accent-ink)' : 'var(--sub)' }}>{step.range}</span>
                   </div>
@@ -337,7 +327,7 @@ function HomeFAQ() {
   const baseId = useId();
   return (
     <section id="faq" style={{ background: 'var(--bone-2)' }}>
-      <SectionHead title={<>What it's like<br />working with me<span className="accent">.</span></>} />
+      <SectionHead title={<>What it's like<br />working with me</>} />
       <div className="container sp-bot-sm" style={{ padding: '0 32px 160px' }}>
         <div style={{ borderTop: '1px solid var(--rule-strong)' }}>
           {FAQ.map((it, i) => {
@@ -408,7 +398,7 @@ function HomeCompanies() {
           fontSize: 'clamp(36px, 5vw, 80px)', lineHeight: 0.96, letterSpacing: '-0.04em', fontWeight: 700,
           maxWidth: '16ch', marginBottom: 48,
         }}>
-          A short list of places I've shipped from<span className="accent">.</span>
+          A short list of places I've shipped from
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
           {COMPANIES.map(c => (
@@ -418,8 +408,7 @@ function HomeCompanies() {
             padding: '28px 24px', border: '1px dashed var(--rule-strong)',
             borderRadius: 'var(--radius)', minHeight: 160,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: 'var(--sub)', fontFamily: 'var(--font-jetbrains-mono)', fontSize: 12,
-            letterSpacing: '0.08em', textTransform: 'uppercase',
+            color: 'var(--sub)', fontSize: 14, fontWeight: 500,
           }}>
             + a few NDAs
           </div>
@@ -451,7 +440,7 @@ function CompanyCard({ c }: { c: typeof COMPANIES[number] }) {
     >
       <div>
         <div className="tight" style={{ fontSize: 26, fontWeight: 600, letterSpacing: '-0.025em' }}>{c.name}</div>
-        <div className="mono" style={{ fontSize: 11, marginTop: 8, opacity: 0.7, letterSpacing: '0.04em' }}>// {c.note}</div>
+        <div style={{ fontSize: 14, marginTop: 6, opacity: 0.7 }}>{c.note}</div>
       </div>
     </a>
   );

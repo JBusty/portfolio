@@ -321,7 +321,7 @@ export default function ProcessLine() {
     <section ref={secRef} id="process" data-own-reveal className={cx(s.process, seen && s.seen, broken && s.broken, shake && s.shake, smash && s.smash)} aria-labelledby="process-title">
       <div className={s.in}>
         <div className={s.head}>
-          <h2 id="process-title" className="tight">My process<i>.</i></h2>
+          <h2 id="process-title" className="tight">My process</h2>
           <p aria-live="polite">
             {broken
               ? 'Real projects don’t always get the whole line. Deadlines move, teams shrink, pilots get cut. Here’s how I keep the quality when the process breaks.'

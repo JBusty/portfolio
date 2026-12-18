@@ -12,9 +12,7 @@
 .in { max-width: 1440px; margin: 0 auto; padding: 0 32px; } /* same as .container on every other page */
 
 .head h2 { margin: 0; font-size: clamp(40px, 5vw, 72px); line-height: 1; letter-spacing: -0.045em; font-weight: 800; }
-.head h2 i { font-style: normal; color: var(--lift); transition: color 0.3s; }
 .head p { margin: 20px 0 0; max-width: 58ch; font-size: 17px; line-height: 1.6; color: var(--text-2); }
-.broken .head h2 i { color: var(--alarm); }
 
 /* the panel: canvas rig on top, the cards under it */
 .panel {

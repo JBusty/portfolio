@@ -47,7 +47,7 @@ export default function ContactPage() {
                 fontWeight: 700,
               }}
             >
-              Let&apos;s talk<span className="accent">.</span>
+              Let&apos;s talk
             </h1>
             <div style={{ marginTop: 48, maxWidth: '82ch' }}>
               <p
@@ -91,7 +91,7 @@ export default function ContactPage() {
               { label: 'Timezone', value: 'Eastern Time', note: 'Flexible on working with teammates in other timezones' },
             ].map((item, i) => (
               <div key={item.label} className="avail-card" style={{ padding: '4px 28px', borderLeft: i === 0 ? 'none' : '1px solid var(--rule-strong)' }}>
-                <div className="mono upper" style={{ fontSize: 11, color: 'var(--sub)', letterSpacing: '0.08em', marginBottom: 8 }}>
+                <div className="label" style={{ marginBottom: 8 }}>
                   {item.label}
                 </div>
                 <div className="tight" style={{ fontSize: 'clamp(32px, 4vw, 56px)', fontWeight: 700, letterSpacing: '-0.04em', lineHeight: 1 }}>
@@ -107,7 +107,7 @@ export default function ContactPage() {
       </section>
 
       <section style={{ borderTop: '1px solid var(--edge)', background: 'var(--paper)' }}>
-        <SectionHead title={<>Common<br />Questions<span className="accent">.</span></>} />
+        <SectionHead title={<>Common<br />questions</>} />
         <div className="container sp-bot-sm" style={{ padding: '0 32px 160px' }}>
           <ContactFAQ />
         </div>

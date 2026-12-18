@@ -20,7 +20,7 @@ export default function FeaturedWork() {
               maxWidth: '18ch',
             }}
           >
-            The work<span className="accent">.</span>
+            The work
           </h2>
           {/* Counted, not typed — the hardcoded number went stale the first time
               the project list changed. */}
@@ -53,7 +53,7 @@ function FeaturedCard({ p }: { p: Project }) {
       </div>
 
       <div className="featured-card-body">
-        <div className="mono upper featured-card-company">{p.company}</div>
+        <div className="featured-card-company">{p.company}</div>
         <h3 className="tight featured-card-title">{p.title}</h3>
 
         <div className="featured-card-metric">
@@ -69,7 +69,7 @@ function FeaturedCard({ p }: { p: Project }) {
               </span>
             ))}
           </div>
-          <span className="mono upper featured-card-more">
+          <span className="featured-card-more">
             Read <Mark />
           </span>
         </div>
