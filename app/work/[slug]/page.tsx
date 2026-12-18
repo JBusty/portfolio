@@ -66,14 +66,13 @@ export default function CaseStudyPage({ params }: { params: Promise<{ slug: stri
       <section className="hero-wash" style={{ backgroundColor: 'var(--hero-case)' }}>
         <div className="container sp-hero" style={{ padding: '66px 32px 88px' }}>
           <div
-            className="mono upper"
             style={{
               display: 'flex',
               flexWrap: 'wrap',
               gap: 24,
               justifyContent: 'space-between',
-              fontSize: 12,
-              letterSpacing: '0.08em',
+              fontSize: 14,
+              fontWeight: 500,
               paddingBottom: 24,
               borderBottom: '1px solid var(--rule)',
             }}
@@ -213,14 +212,7 @@ export default function CaseStudyPage({ params }: { params: Promise<{ slug: stri
         <div style={{ borderTop: '1px solid var(--edge)' }}>
           <ScrollReveal as="div" className="container r-problem-full" style={{ padding: '80px 32px 160px', gap: '96px' }}>
             <div>
-              <div className="mono upper" style={{
-                fontSize: 12,
-                letterSpacing: '0.22em',
-                color: 'var(--accent-ink)',
-                marginBottom: 24,
-              }}>
-                The TL;DR<span className="accent">.</span>
-              </div>
+              <div className="kicker">The short version</div>
               <h2 className="tight" style={{
                 margin: 0,
                 fontSize: 'clamp(36px, 5vw, 80px)',
@@ -245,14 +237,7 @@ export default function CaseStudyPage({ params }: { params: Promise<{ slug: stri
         <div style={{ borderTop: '1px solid var(--edge)' }}>
           <ScrollReveal as="div" className="container r-problem-full" style={{ padding: '80px 32px 160px', gap: '96px' }}>
             <div>
-              <div className="mono upper" style={{
-                fontSize: 12,
-                letterSpacing: '0.22em',
-                color: 'var(--accent-ink)',
-                marginBottom: 24,
-              }}>
-                {renderSubTitle(study.problemTitle)}
-              </div>
+              <div className="kicker">{renderSubTitle(study.problemTitle)}</div>
               <h2 className="tight" style={{
                 margin: 0,
                 fontSize: 'clamp(36px, 5vw, 80px)',
@@ -327,7 +312,7 @@ export default function CaseStudyPage({ params }: { params: Promise<{ slug: stri
 
       {/* Right after the key decision: each prototype is built around it. */}
       {Prototype && (
-        <CSection eyebrow={<>Rebuilt with sample data<span className="accent">.</span></>} title="Try it">
+        <CSection eyebrow="Rebuilt with sample data." title="Try it">
           <Prototype />
         </CSection>
       )}
@@ -336,7 +321,7 @@ export default function CaseStudyPage({ params }: { params: Promise<{ slug: stri
         <ProcessTimeline steps={timelineSteps} />
       </CSection>
 
-      <CSection eyebrow={<>What worked. What got tricky<span className="accent">.</span></>} title="Reflection">
+      <CSection eyebrow="What worked. What got tricky." title="Reflection">
         <div className="r-reflect" style={{
           display: 'grid',
           gridTemplateColumns: '1fr 1fr',
@@ -426,9 +411,9 @@ function KeyDecisionBlock({ question, context, answerTitle, answerBody }: {
       <ScrollReveal as="div" className="container sp-case-key" style={{ position: 'relative', zIndex: 1, padding: '140px 32px 160px', textAlign: 'center' }}>
         <div style={{ marginBottom: 48, display: 'flex', alignItems: 'center', gap: 16, maxWidth: '800px', margin: '0 auto 48px' }}>
           <div style={{ flex: 1, height: 1, background: 'rgba(169, 192, 224,0.35)' }} />
-          <span className="mono upper" style={{
-            fontSize: 12,
-            letterSpacing: '0.14em',
+          <span style={{
+            fontSize: 14,
+            fontWeight: 600,
             color: 'var(--accent-lift)',
             whiteSpace: 'nowrap',
             border: '1px solid rgba(169, 192, 224,0.5)',
@@ -436,7 +421,7 @@ function KeyDecisionBlock({ question, context, answerTitle, answerBody }: {
             borderRadius: 999,
             padding: '6px 18px',
           }}>
-            Key Decision
+            Key decision
           </span>
           <div style={{ flex: 1, height: 1, background: 'rgba(169, 192, 224,0.35)' }} />
         </div>
@@ -499,8 +484,8 @@ function KeyDecisionBlock({ question, context, answerTitle, answerBody }: {
             }}
           >
             <span style={{ display: 'block' }}>
-              <span className="mono upper" style={{ display: 'block', fontSize: 10, letterSpacing: '0.14em', color: 'var(--accent-lift)', marginBottom: 8 }}>
-                The Decision
+              <span style={{ display: 'block', fontSize: 14, fontWeight: 600, color: 'var(--accent-lift)', marginBottom: 8 }}>
+                The decision
               </span>
               <span className="tight" style={{
                 display: 'block',
@@ -516,8 +501,8 @@ function KeyDecisionBlock({ question, context, answerTitle, answerBody }: {
                 {answerTitle}
               </span>
               {!revealed && (
-                <span className="mono upper" aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginTop: 18, fontSize: 10, color: 'rgba(248, 248, 247,0.55)', letterSpacing: '0.14em' }}>
-                  Click to unlock
+                <span aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginTop: 18, fontSize: 14, fontWeight: 500, color: 'rgba(248, 248, 247,0.6)' }}>
+                  Click to reveal
                   <Mark color="var(--accent-lift)" />
                 </span>
               )}
@@ -549,7 +534,7 @@ function KeyDecisionBlock({ question, context, answerTitle, answerBody }: {
           >
             <div style={{ overflow: 'hidden' }}>
               <div style={{ padding: '28px 36px 36px' }}>
-                <div style={{ fontFamily: 'var(--font-jetbrains-mono)', fontSize: 14, color: 'rgba(248, 248, 247,0.75)', letterSpacing: '0.02em', lineHeight: 1.7 }}>
+                <div style={{ fontSize: 17, color: 'rgba(248, 248, 247,0.8)', lineHeight: 1.6 }}>
                   {answerBody}
                 </div>
               </div>
@@ -732,8 +717,8 @@ function OutcomeColumn({
       <h3 className="tight" style={{ margin: 0, fontSize: 'clamp(44px, 5vw, 72px)', fontWeight: 700, letterSpacing: '-0.04em', lineHeight: 0.95, color: 'var(--bone)' }}>
         {label}
       </h3>
-      <div className="mono upper" style={{ marginTop: 18, fontSize: 10, color: 'rgba(248, 248, 247,0.55)', letterSpacing: '0.1em' }}>
-        — {title}
+      <div style={{ marginTop: 14, fontSize: 15, color: 'rgba(248, 248, 247,0.6)' }}>
+        {title}
       </div>
       <ul style={{ margin: '20px 0 0', padding: 0, listStyle: 'none' }}>
         {items.map((item, index) => (
@@ -797,7 +782,7 @@ function ReflectionColumn({
             </svg>
           )}
         </span>
-        <span className="mono upper" style={{ fontSize: 11, color: isWins ? 'var(--accent-lift)' : 'var(--accent-ink)', letterSpacing: '0.12em' }}>
+        <span style={{ fontSize: 15, fontWeight: 600, color: isWins ? 'var(--accent-lift)' : 'var(--accent-ink)' }}>
           {title}
         </span>
       </div>
@@ -859,7 +844,7 @@ function renderBold(text: string) {
 }
 
 function renderSubTitle(lines: string[]) {
-  return <>{lines.join(' ')}<span className="accent">.</span></>;
+  return <>{lines.join(' ')}.</>;
 }
 
 function renderAnimatedHeroTitle(title: string) {
@@ -878,7 +863,6 @@ function renderAnimatedHeroTitle(title: string) {
           style={{ animationDelay: `${index * 100}ms` }}
         >
           {line}
-          {index === lines.length - 1 ? <span className="accent">.</span> : null}
         </span>
       ))}
     </>
@@ -995,8 +979,8 @@ function ProcessTimeline({ steps }: { steps: EnhancedStep[] }) {
                   {isActive && <span style={{ position: 'absolute', inset: 4, borderRadius: '50%', background: 'var(--bone)' }} />}
                 </div>
                 {!step.isBookend && (
-                  <div className="mono upper" style={{ fontSize: 10, color: 'var(--sub)', letterSpacing: '0.12em' }}>
-                    Step {step.n}
+                  <div className="label">
+                    Step {String(step.n).replace(/^0+(?=\d)/, '')}
                   </div>
                 )}
                 <h4 className="tight" style={{ margin: step.isBookend ? '0' : '12px 0 0', fontSize: 'clamp(26px, 3vw, 44px)', fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1.02 }}>
@@ -1097,10 +1081,9 @@ function TimelineGalleryItem({
           }}
         >
           <span
-            className="mono upper"
             style={{
-              fontSize: 10,
-              letterSpacing: '0.12em',
+              fontSize: 13,
+              fontWeight: 600,
               color: 'rgba(248, 248, 247,0.92)',
               opacity: hover ? 1 : 0.72,
               transform: hover ? 'translateY(0)' : 'translateY(2px)',
@@ -1132,7 +1115,7 @@ function TimelineGalleryItem({
       </button>
       {caption && (
         <div style={{ padding: '14px 16px 18px' }}>
-          <div className="mono upper" style={{ fontSize: 10, color: 'var(--accent-ink)', letterSpacing: '0.1em', marginBottom: 4 }}>
+          <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink)', marginBottom: 4 }}>
             {caption.label}
           </div>
           <div style={{ fontSize: 13, lineHeight: 1.55, color: 'var(--ink-2)' }}>
@@ -1167,11 +1150,10 @@ function NavCard({ dir, p }: { dir: 'prev' | 'next'; p: typeof PROJECTS[number] 
     >
       {/* Which side the dot sits on is the direction cue — leading for back, trailing for on. */}
       <div
-        className="mono upper"
         style={{
-          fontSize: 11,
+          fontSize: 14,
+          fontWeight: 600,
           color: hover ? 'var(--accent)' : 'var(--sub)',
-          letterSpacing: '0.1em',
           display: 'flex',
           alignItems: 'center',
           gap: 8,
@@ -1190,8 +1172,8 @@ function NavCard({ dir, p }: { dir: 'prev' | 'next'; p: typeof PROJECTS[number] 
           </>
         )}
       </div>
-      <div className="mono upper" style={{ fontSize: 11, letterSpacing: '0.08em', color: hover ? 'rgba(248, 248, 247,0.65)' : 'var(--sub)' }}>
-        {p.company} - {p.year}
+      <div style={{ fontSize: 14, color: hover ? 'rgba(248, 248, 247,0.65)' : 'var(--sub)' }}>
+        {p.company} · {p.year}
       </div>
       <div className="tight" style={{ fontSize: 'clamp(28px, 3.4vw, 44px)', fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1.02 }}>
         {p.title}

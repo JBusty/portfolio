@@ -19,10 +19,8 @@ function BackToTop() {
         border: `1px solid ${hover ? 'rgba(248, 248, 247,0.5)' : 'rgba(248, 248, 247,0.2)'}`,
         borderRadius: 999,
         color: hover ? 'rgba(248, 248, 247,0.9)' : 'rgba(248, 248, 247,0.55)',
-        fontFamily: 'var(--font-jetbrains-mono)',
-        fontSize: 11,
-        letterSpacing: '0.05em',
-        textTransform: 'uppercase',
+        fontSize: 13,
+        fontWeight: 500,
         padding: '7px 14px',
         cursor: 'pointer',
         transition: 'color 160ms, border-color 160ms',
@@ -83,12 +81,7 @@ export default function Footer() {
 
           {/* Index */}
           <div>
-            <div className="mono upper" style={{
-              fontSize: 11,
-              color: 'rgba(248, 248, 247,0.5)',
-              letterSpacing: '0.08em',
-              marginBottom: 16,
-            }}>
+            <div className="label" style={{ color: 'rgba(248, 248, 247,0.5)', marginBottom: 16 }}>
               Index
             </div>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -97,7 +90,7 @@ export default function Footer() {
                   <Link
                     href={it.href}
                     className="link-u"
-                    style={{ fontFamily: 'var(--font-jetbrains-mono)', fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 9 }}
+                    style={{ fontSize: 15, display: 'inline-flex', alignItems: 'center', gap: 9 }}
                   >
                     <Mark />
                     {it.label}
@@ -109,12 +102,7 @@ export default function Footer() {
 
           {/* Elsewhere */}
           <div>
-            <div className="mono upper" style={{
-              fontSize: 11,
-              color: 'rgba(248, 248, 247,0.5)',
-              letterSpacing: '0.08em',
-              marginBottom: 16,
-            }}>
+            <div className="label" style={{ color: 'rgba(248, 248, 247,0.5)', marginBottom: 16 }}>
               Elsewhere
             </div>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -125,7 +113,7 @@ export default function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="link-u"
-                    style={{ fontFamily: 'var(--font-jetbrains-mono)', fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 9 }}
+                    style={{ fontSize: 15, display: 'inline-flex', alignItems: 'center', gap: 9 }}
                   >
                     {it.label}
                     <Mark dir="out" />
@@ -146,11 +134,8 @@ export default function Footer() {
           alignItems: 'center',
           flexWrap: 'wrap',
           gap: 16,
-          fontFamily: 'var(--font-jetbrains-mono)',
-          fontSize: 11,
+          fontSize: 13,
           color: 'rgba(248, 248, 247,0.55)',
-          letterSpacing: '0.05em',
-          textTransform: 'uppercase',
         }}>
           {/* data-knock: five quick taps on the © open the deep dives. See SecretPassage. */}
           <span><span data-knock>©</span> {new Date().getFullYear()} Josh. Hand-built in HTML &amp; opinions.</span>

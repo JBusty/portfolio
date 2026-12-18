@@ -31,7 +31,7 @@ export default function SkillsPage() {
       <section className={`hero-wash ${s.hero}`}>
         <div className="container r-hero-split sp-ctct-hero" style={{ gap: 40 }}>
           <div>
-            <h1 className="tight">Skills<span className="accent">.</span></h1>
+            <h1 className="tight">Skills</h1>
             <p className={s.lede}>{SKILLS_SUMMARY}</p>
             <div className={s.facts}>
               <a href={RESUME_URL} target="_blank" rel="noopener noreferrer" className="btn">Download résumé <Mark dir="out" /></a>
@@ -46,7 +46,7 @@ export default function SkillsPage() {
       <section className={s.bring} aria-labelledby="bring-h">
         <div className="container">
           <div className={s.secHead}>
-            <h2 id="bring-h" className="tight">What I bring<span className="accent">.</span></h2>
+            <h2 id="bring-h" className="tight">What I bring</h2>
           </div>
           <SkillCards />
         </div>
@@ -54,7 +54,7 @@ export default function SkillsPage() {
 
       <section id="experience" className={s.exp} aria-labelledby="exp-h">
         <div className="container">
-          <h2 id="exp-h" className="tight">Experience<span className="accent">.</span></h2>
+          <h2 id="exp-h" className="tight">Experience</h2>
           <ol className={s.roles}>
             {ROLES.map(r => (
               <li key={`${r.company}-${r.dates}`} className={r.current ? s.now : undefined}>
@@ -80,7 +80,7 @@ export default function SkillsPage() {
             ))}
           </ol>
 
-          <h2 className={`tight ${s.h2sm}`}>Side projects<span className="accent">.</span></h2>
+          <h2 className={`tight ${s.h2sm}`}>Side projects</h2>
           <div className={s.side}>
             {SIDE_PROJECTS.map(p => (
               <Link key={p.name} href={`/work/${p.slug}`} className={s.sideCard}>

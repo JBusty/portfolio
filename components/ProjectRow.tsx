@@ -46,7 +46,7 @@ export default function ProjectRow({ p, first, index = 0 }: ProjectRowProps) {
       </div>
 
       <div className="proj-row-title">
-        <div className="mono upper proj-row-company">{p.company}</div>
+        <div className="proj-row-company">{p.company}</div>
         <div className="tight proj-row-name">{p.title}</div>
 
         {/* result — the outcome, set off from the description by a short rule */}

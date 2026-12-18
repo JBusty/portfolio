@@ -10,14 +10,7 @@ export default function SectionHead({ title, eyebrow }: SectionHeadProps) {
     <div data-reveal style={{ borderTop: '1px solid var(--edge)' }}>
       <div className="container sp-sec-head" style={{ padding: '80px 32px 64px' }}>
         {eyebrow && (
-          <div className="mono upper" style={{
-            fontSize: 12,
-            letterSpacing: '0.22em',
-            color: 'var(--accent-ink)',
-            marginBottom: 24,
-          }}>
-            {eyebrow}
-          </div>
+          <div className="kicker">{eyebrow}</div>
         )}
         {title && (
           <h2 className="tight" style={{
