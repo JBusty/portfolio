@@ -428,8 +428,8 @@ html[data-theme="dark"] .tag-chip { background: rgba(var(--tc), 0.22); border-co
 
 .featured-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
 }
 
 /* On the ink section the cards go dark too: a faint raised panel in the same
@@ -496,7 +496,7 @@ html[data-theme="dark"] .tag-chip { background: rgba(var(--tc), 0.22); border-co
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
-  padding: 22px 22px 20px;
+  padding: 16px 18px 16px;
 }
 
 .featured-card-company {
@@ -506,8 +506,8 @@ html[data-theme="dark"] .tag-chip { background: rgba(var(--tc), 0.22); border-co
 }
 
 .featured-card-title {
-  margin: 6px 0 0;
-  font-size: clamp(20px, 1.6vw, 25px);
+  margin: 4px 0 0;
+  font-size: clamp(17px, 1.2vw, 19px);
   font-weight: 600;
   letter-spacing: -0.025em;
   line-height: 1.15;
@@ -517,7 +517,7 @@ html[data-theme="dark"] .tag-chip { background: rgba(var(--tc), 0.22); border-co
   display: flex;
   align-items: baseline;
   gap: 10px;
-  margin-top: 12px;
+  margin-top: 8px;
   font-size: 13px;
   font-weight: 600;
   line-height: 1.35;
@@ -543,7 +543,7 @@ html[data-theme="dark"] .tag-chip { background: rgba(var(--tc), 0.22); border-co
   justify-content: space-between;
   gap: 12px;
   margin-top: auto;
-  padding-top: 22px;
+  padding-top: 14px;
 }
 
 .featured-card-tags {
@@ -571,16 +571,16 @@ html[data-theme="dark"] .tag-chip { background: rgba(var(--tc), 0.22); border-co
 
 @media (max-width: 1100px) {
   .featured-grid { grid-template-columns: repeat(2, 1fr); }
-  /* Third card would sit alone on a short row — let it span instead. */
-  .featured-grid > :last-child { grid-column: 1 / -1; }
-  .featured-grid > :last-child .featured-card-media { aspect-ratio: 21 / 9; }
+  /* An odd last card would sit alone on a short row — let it span instead. */
+  .featured-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .featured-grid > :last-child:nth-child(odd) .featured-card-media { aspect-ratio: 21 / 9; }
 }
 
 @media (max-width: 640px) {
   .featured-head { margin-bottom: 36px; gap: 20px; }
   .featured-grid { grid-template-columns: 1fr; gap: 20px; }
-  .featured-grid > :last-child { grid-column: auto; }
-  .featured-grid > :last-child .featured-card-media { aspect-ratio: 16 / 10; }
+  .featured-grid > :last-child:nth-child(odd) { grid-column: auto; }
+  .featured-grid > :last-child:nth-child(odd) .featured-card-media { aspect-ratio: 16 / 10; }
 }
 
 /* ---- work index row ---- */
