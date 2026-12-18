@@ -47,7 +47,7 @@ function FeaturedCard({ p }: { p: Project }) {
           src={p.thumb}
           alt={`${p.title} — ${p.company}`}
           fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 33vw"
+          sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 25vw"
           style={{ objectFit: 'cover', objectPosition: p.thumbPosition ?? 'top center' }}
         />
       </div>
